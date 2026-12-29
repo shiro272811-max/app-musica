@@ -238,8 +238,8 @@ fun CuadranteDeck(
 
             // 4) Titulo, artista y formato, pegados debajo del arte.
             val abajo = ay + arte
-            texto(medidor, artista, px(540f), abajo + px(134f), 46f * escala, TEXTO, centrado = true, negrita = true)
-            texto(medidor, titulo, px(540f), abajo + px(210f), 28f * escala, TEXTO_SUAVE, centrado = true)
+            texto(medidor, titulo, px(540f), abajo + px(134f), 46f * escala, TEXTO, centrado = true, negrita = true)
+            texto(medidor, artista, px(540f), abajo + px(210f), 28f * escala, TEXTO_SUAVE, centrado = true)
             texto(medidor, formato, px(540f), abajo + px(286f), 20f * escala, TEXTO_TENUE, centrado = true, espaciado = 2f)
 
             // 5) El arco: escala de marcas de un velocimetro abierto.
