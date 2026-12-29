@@ -1,0 +1,46 @@
+image: mingc/android-build-box:latest
+
+# Compila el APK firmado de Sincopa y lo deja como artefacto descargable.
+# Los cuatro secretos de firma van en Settings > CI/CD > Variables, protegidos
+# y enmascarados: KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
+stages:
+  - build
+
+compilar-apk:
+  stage: build
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  variables:
+    GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  cache:
+    key: gradle-sincopa
+    paths:
+      - .gradle/caches
+      - .gradle/wrapper
+  before_script:
+    - test -n "$KEYSTORE_BASE64" || (echo "Falta KEYSTORE_BASE64 en las variables del proyecto" && exit 1)
+    - printf '%s' "$KEYSTORE_BASE64" | base64 -d > release.jks
+    - |
+      {
+        echo "storeFile=release.jks"
+        echo "storePassword=${KEYSTORE_PASSWORD}"
+        echo "keyAlias=${KEY_ALIAS}"
+        echo "keyPassword=${KEY_PASSWORD}"
+      } > keystore.properties
+    - |
+      {
+        echo "LASTFM_API_KEY=${LASTFM_API_KEY:-}"
+        echo "LASTFM_SECRET=${LASTFM_SECRET:-}"
+      } > local.properties
+    - chmod +x gradlew
+  script:
+    - ./gradlew assembleProdRelease --stacktrace
+    - mkdir -p dist
+    - cp app/build/outputs/apk/prod/release/*universal*.apk dist/AppMusica-universal.apk
+    - cp app/build/outputs/apk/prod/release/*arm64-v8a*.apk dist/AppMusica-arm64.apk || true
+    - ls -l dist
+  artifacts:
+    name: "sincopa-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - dist/*.apk
+    expire_in: 90 days
