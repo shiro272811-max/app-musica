@@ -318,7 +318,7 @@ private fun DrawScope.selectorTriple(
         drawCircle(LATON, h * 0.15f, Offset(kx, ty))
         drawCircle(LATON_OSCURO, h * 0.15f, Offset(kx, ty), style = Stroke(width = 2f))
         textoQueCabe(
-            medidor, txt, x0 + ancho / 2f, y + h * 0.88f, 21f, ancho * 0.9f,
+            medidor, txt, x0 + ancho / 2f, y + h * 0.80f, 21f, ancho * 0.9f,
             if (on) TINTA else Color(0xFF4A443A), centrado = true,
         )
     }
