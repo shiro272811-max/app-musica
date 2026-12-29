@@ -5301,3 +5301,35 @@ private fun mmss(ms: Long): String {
     val segundos = total % 60L
     return minutos.toString() + ":" + segundos.toString().padStart(2, '0')
 }
+
+// Los metadatos de algunas pistas traen la clase de archivo pegada al nombre
+// ("Song", "Cancion", "Single", "曲"...). Si esa etiqueta cae en el titulo o en
+// el artista, la linea grande y la pequena dicen lo mismo y el nombre real se
+// pierde. Se quita solo cuando el trozo ES la etiqueta, nunca cuando la
+// contiene: "Song for You" es un titulo de verdad y no se toca.
+private val ETIQUETAS_DE_TIPO: Set<String> = setOf(
+    "song", "songs", "track", "tracks", "cancion", "canción", "canciones",
+    "single", "album", "álbum", "ep", "lp", "music", "música", "musica",
+    "audio", "video", "vídeo", "podcast", "unknown", "desconocido",
+    "desconocida", "曲", "楽曲", "歌", "歌曲", "音乐", "音樂", "노래", "음악"
+)
+
+private fun esEtiquetaDeTipo(trozo: String): Boolean =
+    ETIQUETAS_DE_TIPO.contains(
+        trozo.trim().trim('.', ',', ':', ';', '(', ')', '[', ']', '-', '–', '—').lowercase()
+    )
+
+private fun sinEtiquetaDeTipo(texto: String?): String {
+    val original = texto?.trim().orEmpty()
+    if (original.isEmpty()) return ""
+    var partes = listOf(original)
+    for (separador in listOf(" - ", " – ", " — ", " | ", " · ", " / ")) {
+        if (partes.size == 1) {
+            val cortado = original.split(separador)
+            if (cortado.size > 1) partes = cortado
+        }
+    }
+    val limpias = partes.map { it.trim() }.filterNot { esEtiquetaDeTipo(it) }
+    if (limpias.isEmpty()) return ""
+    return limpias.joinToString(" - ")
+}
