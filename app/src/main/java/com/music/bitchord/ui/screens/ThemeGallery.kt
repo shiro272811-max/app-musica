@@ -140,7 +140,7 @@ fun ThemeGallery(onDismiss: () -> Unit) {
                         HorizontalDivider()
                     }
 
-                    items(themes, key = { it.spec.id }) { theme ->
+                    items(themes) { theme ->
                         ThemeRow(
                             theme = theme,
                             isActive = active?.spec?.id == theme.spec.id,

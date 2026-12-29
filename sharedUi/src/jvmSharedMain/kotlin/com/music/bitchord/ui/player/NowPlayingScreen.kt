@@ -5038,8 +5038,8 @@ fun NowPlayingScreen(
                             volumen = volume.level.value,
                             caratula = rememberCoverBitmap(remoteArt),
                             placa = PlayerSettings.temaImagen("cuadrante-placa"),
-                            titulo = song?.title.orEmpty(),
-                            artista = song?.artist.orEmpty(),
+                            titulo = sinEtiquetaDeTipo(song?.title),
+                            artista = sinEtiquetaDeTipo(song?.artist),
                             formato = "",
                             cola = "",
                             transcurrido = mmss(position.positionMs),
@@ -5075,8 +5075,8 @@ fun NowPlayingScreen(
                             } else {
                                 0f
                             },
-                            titulo = song?.title.orEmpty(),
-                            artista = song?.artist.orEmpty(),
+                            titulo = sinEtiquetaDeTipo(song?.title),
+                            artista = sinEtiquetaDeTipo(song?.artist),
                             transcurrido = mmss(position.positionMs),
                             restante = "-" + mmss((durationMs - position.positionMs).coerceAtLeast(0L)),
                             onPlayPause = onPlayPause,
