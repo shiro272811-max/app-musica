@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "casete",
+  "name": "Casete",
+  "author": "Síncopa",
+  "description": "Deck de casete: madera, metal cepillado, pantalla ambar y las cintas de los carretes marcando el avance.",
+  "dark": false,
+  "colors": {
+    "primary": "#D89A3C",
+    "onPrimary": "#241E16",
+    "background": "#E9E2D0",
+    "onBackground": "#2B2620",
+    "surface": "#DCD3BE",
+    "onSurface": "#2B2620",
+    "surfaceVariant": "#CFC5AC",
+    "onSurfaceVariant": "#5E5546",
+    "outline": "#9A8F78"
+  },
+  "shapes": {
+    "small": 6,
+    "medium": 10,
+    "large": 14
+  },
+  "typography": {
+    "font": "sfpro",
+    "scale": 1.0
+  },
+  "art": {
+    "gradient": {
+      "from": "#EFE9DA",
+      "to": "#DCD2BC",
+      "angle": 90
+    },
+    "grain": {
+      "alpha": 0.05
+    }
+  }
+}
