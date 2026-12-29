@@ -118,8 +118,9 @@ fun CaseteAjustes(
             )
 
             // 3) Las cuatro tarjetas.
-            val audioY0 = 306f
-            val audioY1 = 900f
+            // Audio: cabecera y cuatro filas.
+            val audioY0 = 300f
+            val audioY1 = 878f
             tarjeta(px(MARGEN), px(audioY0), px(ANCHO_UTIL), px(audioY1 - audioY0))
             cabeceraTarjeta(medidor, "AJUSTES DE AUDIO // TAPE DECK", px(MARGEN), px(audioY0), px(ANCHO_UTIL))
 
@@ -129,65 +130,65 @@ fun CaseteAjustes(
                 medidor, px(84f), px(fy + 58f), px(912f), px(88f),
                 listOf("Normal Fe I", "Chrome CrO2", "Metal Type IV"), 0,
             )
-            separador(px(84f), px(996f), px(fy + 156f))
+            separador(px(84f), px(996f), px(fy + 129f))
 
-            fy += 133f
+            fy += 129f
             filaTitulo(medidor, "Reducción de Ruido", "Dolby B / C", px(84f), px(fy + 44f))
-            llave(medidor, px(770f), px(fy + 40f), px(200f), px(44f), encendida = true)
-            separador(px(84f), px(996f), px(fy + 106f))
+            llave(medidor, px(700f), px(fy + 36f), px(180f), px(44f), encendida = true)
+            separador(px(84f), px(996f), px(fy + 129f))
 
-            fy += 133f
+            fy += 129f
             filaTitulo(medidor, "Efecto de Siseo & Motor", "Tape Hiss & Flutter)", px(84f), px(fy + 44f))
-            deslizador(px(660f), px(fy + 62f), px(320f), 0.62f)
-            separador(px(84f), px(996f), px(fy + 106f))
+            deslizador(px(640f), px(fy + 62f), px(340f), 0.62f)
+            separador(px(84f), px(996f), px(fy + 129f))
 
-            fy += 133f
+            fy += 129f
             filaTitulo(medidor, "Ecualizador Gráfico", "Graphic EQ setup", px(84f), px(fy + 44f))
-            vumetro(px(700f), px(fy + 44f), px(140f), px(64f), 0.55f)
-            vumetro(px(856f), px(fy + 44f), px(140f), px(64f), 0.72f)
+            vumetro(px(680f), px(fy + 34f), px(148f), px(70f), 0.55f)
+            vumetro(px(844f), px(fy + 34f), px(148f), px(70f), 0.72f)
 
             // Estilo y diseño.
-            val estiloY0 = 920f
-            val estiloY1 = 1250f
+            val estiloY0 = 896f
+            val estiloY1 = 1254f
             tarjeta(px(MARGEN), px(estiloY0), px(ANCHO_UTIL), px(estiloY1 - estiloY0))
             cabeceraTarjeta(medidor, "ESTILO & DISEÑO // CASSETTE SKIN", px(MARGEN), px(estiloY0), px(ANCHO_UTIL))
-            filaTitulo(medidor, "Diseño de Carátula / J-Cards", null, px(84f), px(estiloY0 + 62f + 40f))
+            filaTitulo(medidor, "Diseño de Carátula / J-Cards", null, px(84f), px(estiloY0 + 102f))
             selectorTriple(
-                medidor, px(84f), px(estiloY0 + 62f + 52f), px(912f), px(88f),
+                medidor, px(84f), px(estiloY0 + 114f), px(912f), px(88f),
                 listOf("Clásica", "Vintage", "Moderna"), 0,
             )
-            separador(px(84f), px(996f), px(estiloY0 + 62f + 148f))
-            filaTitulo(medidor, "Material del Estuche", null, px(84f), px(estiloY0 + 62f + 190f))
+            separador(px(84f), px(996f), px(estiloY0 + 210f))
+            filaTitulo(medidor, "Material del Estuche", null, px(84f), px(estiloY0 + 250f))
             selectorTriple(
-                medidor, px(84f), px(estiloY0 + 62f + 202f), px(912f), px(88f),
+                medidor, px(84f), px(estiloY0 + 262f), px(912f), px(88f),
                 listOf("Madera", "Plástico Ahumado", "Metal"), 0,
             )
 
             // Almacenamiento y descargas.
-            val almaY0 = 1270f
-            val almaY1 = 1520f
+            val almaY0 = 1272f
+            val almaY1 = 1524f
             tarjeta(px(MARGEN), px(almaY0), px(ANCHO_UTIL), px(almaY1 - almaY0))
             cabeceraTarjeta(medidor, "ALMACENAMIENTO & DESCARGAS", px(MARGEN), px(almaY0), px(ANCHO_UTIL))
-            filaTitulo(medidor, "Calidad de Grabación", "Analog Rip)", px(84f), px(almaY0 + 62f + 40f))
+            filaTitulo(medidor, "Calidad de Grabación", "Analog Rip)", px(84f), px(almaY0 + 96f))
             segmentado(
-                medidor, px(84f), px(almaY0 + 62f + 52f), px(700f), px(52f),
+                medidor, px(84f), px(almaY0 + 108f), px(700f), px(52f),
                 listOf("Hi-Fi 320kbps", "Tape Warmth"), 0,
             )
-            flecha(px(986f), px(almaY0 + 62f + 62f))
-            separador(px(84f), px(996f), px(almaY0 + 62f + 120f))
-            filaTitulo(medidor, "Uso de Memoria", "Espacio en cinta", px(84f), px(almaY0 + 62f + 166f))
-            flecha(px(986f), px(almaY0 + 62f + 176f))
+            flecha(px(986f), px(almaY0 + 130f))
+            separador(px(84f), px(996f), px(almaY0 + 157f))
+            filaTitulo(medidor, "Uso de Memoria", "Espacio en cinta", px(84f), px(almaY0 + 200f))
+            flecha(px(986f), px(almaY0 + 214f))
 
             // Sistema y cuenta.
-            val sistY0 = 1540f
-            val sistY1 = 1760f
+            val sistY0 = 1542f
+            val sistY1 = 1764f
             tarjeta(px(MARGEN), px(sistY0), px(ANCHO_UTIL), px(sistY1 - sistY0))
             cabeceraTarjeta(medidor, "SISTEMA & CUENTA", px(MARGEN), px(sistY0), px(ANCHO_UTIL))
-            filaTitulo(medidor, "Suscripción Premium", "Tape Club", px(84f), px(sistY0 + 62f + 44f))
-            flecha(px(986f), px(sistY0 + 62f + 54f))
-            separador(px(84f), px(996f), px(sistY0 + 62f + 100f))
-            filaTitulo(medidor, "Acerca de / Licencias", null, px(84f), px(sistY0 + 62f + 150f))
-            flecha(px(986f), px(sistY0 + 62f + 160f))
+            filaTitulo(medidor, "Suscripción Premium", "Tape Club", px(84f), px(sistY0 + 100f))
+            flecha(px(986f), px(sistY0 + 114f))
+            separador(px(84f), px(996f), px(sistY0 + 142f))
+            filaTitulo(medidor, "Acerca de / Licencias", null, px(84f), px(sistY0 + 182f))
+            flecha(px(986f), px(sistY0 + 196f))
 
             // 4) Los rotulos de las teclas.
             for ((txt, xx) in listOf(
@@ -332,8 +333,8 @@ private fun DrawScope.llave(
     h: Float,
     encendida: Boolean,
 ) {
-    textoAjuste(medidor, "ON", x - 54f, y + h * 0.72f, 22f, if (encendida) TINTA else GRIS, negrita = encendida, centrado = true)
-    textoAjuste(medidor, "OFF", x + w + 56f, y + h * 0.72f, 22f, if (encendida) GRIS else TINTA, negrita = !encendida, centrado = true)
+    textoAjuste(medidor, "ON", x - 46f, y + h * 0.72f, 22f, if (encendida) TINTA else GRIS, negrita = encendida, centrado = true)
+    textoAjuste(medidor, "OFF", x + w + 48f, y + h * 0.72f, 22f, if (encendida) GRIS else TINTA, negrita = !encendida, centrado = true)
     drawRoundRect(Color(0xFFCFC5AC), topLeft = Offset(x, y), size = Size(w, h), cornerRadius = CornerRadius(h / 2f))
     drawRoundRect(
         Color(0xFF9E947C), topLeft = Offset(x, y), size = Size(w, h),
@@ -365,19 +366,19 @@ private fun DrawScope.vumetro(x: Float, y: Float, w: Float, h: Float, aguja: Flo
     )
     val cx = x + w / 2f
     val cy = y + h * 0.72f
-    val r = w * 0.34f
+    val r = w * 0.40f
     drawArc(
         Color(0xFF4A4238),
         startAngle = 200f, sweepAngle = 140f, useCenter = false,
         topLeft = Offset(cx - r, cy - r), size = Size(r * 2f, r * 2f),
-        style = Stroke(width = 1.6f),
+        style = Stroke(width = 2.4f),
     )
     val a = (200f + 140f * aguja.coerceIn(0f, 1f)) * (Math.PI.toFloat() / 180f)
     drawLine(
         Color(0xFF2A2622),
         Offset(cx, cy),
         Offset(cx + cos(a) * r * 0.94f, cy + sin(a) * r * 0.94f),
-        strokeWidth = 2.2f,
+        strokeWidth = 3f,
     )
 }
 
