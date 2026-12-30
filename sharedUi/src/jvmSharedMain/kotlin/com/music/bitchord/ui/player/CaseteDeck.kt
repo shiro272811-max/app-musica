@@ -171,7 +171,7 @@ fun CaseteDeck(
             val etx0 = ax(568f)
             val ety0 = ay(462f)
             val etAncho = ax(168f) - ax(0f)
-            val etAlto = ay(520f) - ay(0f)
+            val etAlto = ay(520f) - ay(462f)
             drawRoundRect(
                 color = Color(0xFFF3ECDA),
                 topLeft = Offset(etx0, ety0),
