@@ -208,6 +208,25 @@ fun NowPlaying(player: DragState, onClose: () -> Unit, menu: (@Composable () -> 
     val artAllowed by container.settings.artistArt.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val liked by remember(track.id) { container.library.isLiked(track.id) }.collectAsStateWithLifecycle(false)
+    // The speedometer skin: off by default, and when it's on it takes the whole page instead of this
+    // one. Nothing else of the player changes while it is off.
+    val velocimetro by container.settings.velocimetro.collectAsStateWithLifecycle()
+    if (velocimetro) {
+        VelocimetroMounted(
+            state = state,
+            positionMs = position.value,
+            art = null,
+            onPrevious = { haptics.strong(); actions.playback.previous() },
+            onNext = { haptics.strong(); actions.playback.next() },
+            onPlayPause = { actions.playback.toggle() },
+            onShuffle = { actions.playback.setShuffle(!state.shuffle) },
+            onLike = { scope.launch { container.library.setLiked(track, !liked) } },
+            onQueue = { queueSheet.show() },
+            onRepeat = { actions.playback.cycleRepeat() },
+            onMore = { actions.openMenu(track) },
+        )
+        return
+    }
     // A video plays without lyrics: its sound runs to its own clock (an intro, a scene, a longer cut),
     // so words timed to the song drift from it, and a video's title finds other songs' words. Nothing
     // is asked for one; the key says so, and the words close if one comes on.

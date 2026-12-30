@@ -23,11 +23,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import app.aether.core.designsystem.theme.LocalSincopaTheme
 import app.aether.core.designsystem.theme.Type
 
@@ -57,11 +61,15 @@ internal fun VelocimetroScreen(
     art: ImageBitmap? = null,
     onPrevious: (() -> Unit)? = null,
     onNext: (() -> Unit)? = null,
+    nowTitle: String? = null,
+    nowArtist: String? = null,
+    nowAlbum: String? = null,
     weights: List<Float> = List(8) { 1f },
     cell: @Composable (index: Int) -> Unit = {},
 ) {
     val palette = LocalSincopaTheme.current.palette
     BoxWithConstraints(modifier.fillMaxSize().background(palette.black)) {
+        val density = LocalDensity.current
         val edge = 20.dp
         val rowHeight = 64.dp
         val gap = 10.dp
@@ -107,7 +115,48 @@ internal fun VelocimetroScreen(
                 cell = cell,
             )
         }
-        // Nothing is drawn below the band on purpose: the keys the dial owns stand in its middle.
+        // What is playing, in words, under the dial: the song's name, who sings it, and the album in
+        // grey beneath. It is what a listener looks at while the song sounds.
+        if (nowTitle != null) {
+            val outer = maxWidth * VelocimetroGeometry.OuterOfWidth
+            val heart = maxHeight * VelocimetroGeometry.TopOfHeight + outer
+            Column(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .offset { IntOffset(0, with(density) { (heart + 104.dp).roundToPx() }) }
+                    .padding(horizontal = 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                BasicText(
+                    nowTitle,
+                    style = Type.Display.copy(textAlign = TextAlign.Center),
+                    color = { palette.white },
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                if (nowArtist != null) {
+                    BasicText(
+                        nowArtist,
+                        style = Type.Title.copy(textAlign = TextAlign.Center),
+                        color = { palette.grey },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+                if (nowAlbum != null) {
+                    BasicText(
+                        nowAlbum,
+                        style = Type.Meta.copy(textAlign = TextAlign.Center),
+                        color = { palette.dim },
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
+        }
     }
 }
 

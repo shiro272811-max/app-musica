@@ -21,6 +21,13 @@ import app.aether.core.designsystem.component.Glyph
 import app.aether.core.designsystem.component.Icon
 import app.aether.core.designsystem.theme.Ink
 import app.aether.core.designsystem.theme.Type
+import app.aether.core.model.AlbumRef
+import app.aether.core.model.ArtistRef
+import app.aether.core.model.HeardFormat
+import app.aether.core.model.MediaId
+import app.aether.core.model.PlaybackState
+import app.aether.core.model.PlaybackStatus
+import app.aether.core.model.Track
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -49,10 +56,6 @@ class VelocimetroShotTest {
     @Test
     fun face() = shoot("velocimetro", 0.18f)
 
-    /** The whole page: the queue's rows above, the dial in front of them. */
-    @Test
-    fun page() = shootPage("velocimetro-pagina", 0.18f)
-
     /** The hand further round, to see the marks it has passed and the ones ahead. */
     @Test
     fun faceFar() = shoot("velocimetro-lejos", 0.62f)
@@ -76,51 +79,52 @@ class VelocimetroShotTest {
         return bitmap.asImageBitmap()
     }
 
-    private val rows = listOf(
-        VelocimetroRow("Post Mortem", "Dillom", "FLAC 16-BIT", "2:45", null),
-        VelocimetroRow("Amigos", "Wos", "FLAC 24-BIT", "4:01", null, playing = true),
-        VelocimetroRow("Ciudad de la furia", "Soda Stereo", null, "3:32", null),
-        VelocimetroRow("De música ligera", "Soda Stereo", "FLAC 16-BIT", "3:31", null),
-        VelocimetroRow("Triste", "Babasónicos", null, "3:04", null),
+    /** The player's own state, as the app hands it to the skin: a queue, a song, a place in it. */
+    private fun state(): PlaybackState = PlaybackState(
+        status = PlaybackStatus.PLAYING,
+        queue = listOf(
+            song("Post Mortem", "Dillom", "After Life", 165_000),
+            song("Amigos", "Wos", "Oscar", 241_000),
+            song("Ciudad de la furia", "Soda Stereo", "Me verás volver", 212_000),
+            song("De música ligera", "Soda Stereo", "Canción animal", 211_000),
+            song("Triste", "Babasónicos", "Infame", 184_000),
+            song("Lamento boliviano", "Los Enanitos Verdes", "Big Bang", 245_000),
+        ),
+        index = 1,
+        positionMs = 96_000,
+        durationMs = 241_000,
+        heard = HeardFormat(codec = "FLAC", sampleRateHz = 44_100, channels = 2, bitDepth = 24, bitrateKbps = null, lossless = true),
+        wanted = true,
     )
 
-    private fun shootPage(name: String, progress: Float) {
+    private fun song(title: String, artist: String, album: String, ms: Long) = Track(
+        id = MediaId("local:$title"),
+        title = title,
+        artists = listOf(ArtistRef(artist)),
+        album = AlbumRef(album),
+        durationMs = ms,
+    )
+
+    /** The skin mounted on the player's real state: what the player will draw with the switch on. */
+    @Test
+    fun mounted() {
         compose.mainClock.autoAdvance = false
         val art = sleeve()
         compose.setContent {
             Box(Modifier.size(411.dp, 914.dp)) {
-                VelocimetroScreen(
-                    rows = rows,
-                    progress = progress,
-                    elapsed = "0:24",
-                    remaining = "-2:45",
+                VelocimetroMounted(
+                    state = state(),
+                    positionMs = 96_000,
                     art = art,
                     onPrevious = {},
                     onNext = {},
-                    weights = weights,
-                ) { index ->
-                    keys(index)
-                }
+                )
             }
         }
         compose.mainClock.advanceTimeBy(1_000)
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
         val folder = File("build/shots").apply { mkdirs() }
-        FileOutputStream(File(folder, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
-
-    /** The seven keys of the band, as the picture has them. */
-    @androidx.compose.runtime.Composable
-    private fun keys(index: Int) {
-        when (index) {
-            0 -> Icon(Glyph.Shuffle, color = { Color.White.copy(alpha = 0.86f) }, size = 19.dp)
-            1 -> Icon(Glyph.Heart, color = { Color.White.copy(alpha = 0.86f) }, size = 20.dp)
-            2 -> BasicText("99", style = Type.Title, color = { Color.White.copy(alpha = 0.86f) })
-            3 -> Icon(Glyph.Play, color = { Color.White }, size = 26.dp)
-            4 -> Icon(Glyph.Queue, color = { Color.White.copy(alpha = 0.86f) }, size = 20.dp)
-            5 -> Icon(Glyph.Repeat, color = { Color.White.copy(alpha = 0.86f) }, size = 19.dp)
-            else -> Icon(Glyph.More, color = { Color.White.copy(alpha = 0.86f) }, size = 20.dp)
-        }
+        FileOutputStream(File(folder, "velocimetro-montado.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     private fun shoot(name: String, progress: Float) {
