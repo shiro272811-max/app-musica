@@ -499,9 +499,10 @@ private fun rememberGlossReveal(key: Any, target: List<String?>): GlossReveal {
 
 /**
  * A line's readings under the words they belong to: each one stands over the characters it covers,
- * taken from the line's own layout, so it moves with the words it reads. A reading wider than the
- * room between its neighbours is set smaller (never below 0.6 of the size) rather than run into the
- * one beside it, and none is drawn past the line's ends.
+ * taken from the line's own layout, so it moves with the words it reads. A line that runs past the
+ * width of the phone keeps its readings on the row its word fell on. A reading wider than the room
+ * between its neighbours on that row is set smaller (never below 0.6 of the size) rather than run
+ * into the one beside it, and none is drawn past the line's ends.
  */
 @Composable
 private fun RubyGloss(
@@ -510,59 +511,68 @@ private fun RubyGloss(
     lineStyle: TextStyle,
     glossStyle: TextStyle,
     textAlign: TextAlign,
+    color: Color,
     modifier: Modifier = Modifier,
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val height = with(density) { glossStyle.lineHeight.toDp() }
-    Canvas(modifier.fillMaxWidth().height(height)) {
-        val width = size.width
-        if (width <= 0f || text.isEmpty()) return@Canvas
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val width = constraints.maxWidth.coerceAtLeast(1)
         // The line measured as it is drawn, so a reading lands on its own characters.
-        val lineLayout = measurer.measure(
-            text,
-            lineStyle.copy(textAlign = textAlign),
-            constraints = Constraints(maxWidth = width.toInt().coerceAtLeast(1)),
-        )
-        // Where each reading wants to stand: the middle of the characters it covers, and how wide they are.
-        val wanted = readings.mapNotNull { reading ->
-            if (reading.romaji.isBlank()) return@mapNotNull null
-            val from = reading.start.coerceIn(0, text.length - 1)
-            val until = (reading.end - 1).coerceIn(from, text.length - 1)
-            // From the first character's box to the last one's, while the word stays on one line.
-            val first = lineLayout.getBoundingBox(from)
-            val last = lineLayout.getBoundingBox(until)
-            val onOneLine = kotlin.math.abs(first.top - last.top) < 1f
-            val left = first.left
-            val right = if (onOneLine && last.right > first.right) last.right else first.right
-            Triple((left + right) / 2f, right - left, reading.romaji)
+        val lineLayout = remember(text, width, lineStyle, textAlign) {
+            measurer.measure(
+                text,
+                lineStyle.copy(textAlign = textAlign),
+                constraints = Constraints(maxWidth = width),
+            )
         }
-        if (wanted.isEmpty()) return@Canvas
-        val gap = 3.dp.toPx()
-        val smallest = 24.dp.toPx()
-        wanted.forEachIndexed { i, entry ->
-            val (centre, _, romaji) = entry
-            // The room it may take: from the reading before it to the one after, less a gap.
-            val left = if (i > 0) (wanted[i - 1].first + centre) / 2f + gap else gap
-            val right = if (i + 1 < wanted.size) (wanted[i + 1].first + centre) / 2f - gap else width - gap
-            val room = (right - left).coerceAtLeast(smallest)
-            val natural = measurer.measure(romaji, glossStyle.copy(textAlign = TextAlign.Left), maxLines = 1)
-            val scale = if (natural.size.width <= room) 1f else (room / natural.size.width).coerceIn(0.6f, 1f)
-            val layout = if (scale == 1f) {
-                natural
-            } else {
-                measurer.measure(
-                    romaji,
-                    glossStyle.copy(
-                        fontSize = glossStyle.fontSize * scale,
-                        lineHeight = glossStyle.lineHeight * scale,
-                        textAlign = TextAlign.Left,
-                    ),
-                    maxLines = 1,
-                )
+        val rowPx = with(density) { glossStyle.lineHeight.toPx() }
+        Canvas(Modifier.fillMaxWidth().height(with(density) { glossStyle.lineHeight.toDp() } * lineLayout.lineCount.toFloat())) {
+            val gap = 3.dp.toPx()
+            val smallest = 24.dp.toPx()
+            // Where each reading wants to stand: the middle of the characters it covers, and the row
+            // of the line it fell on.
+            val wanted = readings.mapNotNull { reading ->
+                if (reading.romaji.isBlank()) return@mapNotNull null
+                val from = reading.start.coerceIn(0, text.length - 1)
+                val until = (reading.end - 1).coerceIn(from, text.length - 1)
+                // From the first character's box to the last one's, while the word stays on one line.
+                val first = lineLayout.getBoundingBox(from)
+                val last = lineLayout.getBoundingBox(until)
+                val onOneLine = kotlin.math.abs(first.top - last.top) < 1f
+                val left = first.left
+                val right = if (onOneLine && last.right > first.right) last.right else first.right
+                Triple((left + right) / 2f, lineLayout.getLineForOffset(from), reading.romaji)
             }
-            val x = (centre - layout.size.width / 2f).coerceIn(gap, (width - layout.size.width - gap).coerceAtLeast(gap))
-            drawText(layout, topLeft = Offset(x, 0f))
+            if (wanted.isEmpty()) return@Canvas
+            // Neighbours on the same row are what a reading has to share the width with.
+            wanted.groupBy { it.second }.forEach { (row, onRow) ->
+                val sorted = onRow.sortedBy { it.first }
+                sorted.forEachIndexed { i, entry ->
+                    val (centre, _, romaji) = entry
+                    val left = if (i > 0) (sorted[i - 1].first + centre) / 2f + gap else gap
+                    val right = if (i + 1 < sorted.size) (sorted[i + 1].first + centre) / 2f - gap else size.width - gap
+                    val room = (right - left).coerceAtLeast(smallest)
+                    val natural = measurer.measure(romaji, glossStyle.copy(textAlign = TextAlign.Left, color = color), maxLines = 1)
+                    val scale = if (natural.size.width <= room) 1f else (room / natural.size.width).coerceIn(0.6f, 1f)
+                    val layout = if (scale == 1f) {
+                        natural
+                    } else {
+                        measurer.measure(
+                            romaji,
+                            glossStyle.copy(
+                                fontSize = glossStyle.fontSize * scale,
+                                lineHeight = glossStyle.lineHeight * scale,
+                                textAlign = TextAlign.Left,
+                                color = color,
+                            ),
+                            maxLines = 1,
+                        )
+                    }
+                    val x = (centre - layout.size.width / 2f).coerceIn(gap, (size.width - layout.size.width - gap).coerceAtLeast(gap))
+                    drawText(layout, topLeft = Offset(x, row * rowPx))
+                }
+            }
         }
     }
 }
@@ -590,6 +600,8 @@ private fun VerseRow(
 ) {
     val alignEnd = duet && line.alignEnd
     val style = Lead.copy(textAlign = if (alignEnd) TextAlign.Right else TextAlign.Left)
+    // The readings are lit with the line they read, as the line's own letters are.
+    val rubyLit by animateFloatAsState(if (sung || isActive) 1f else UnsungAlpha, Motion.fluid(SettleS, 1f, 0.001f), label = "rubyLit")
     var pressed by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         when {
@@ -643,6 +655,7 @@ private fun VerseRow(
                 lineStyle = style,
                 glossStyle = glossStyle,
                 textAlign = style.textAlign,
+                color = Ink.White.copy(alpha = rubyLit),
                 modifier = Modifier
                     .fillMaxWidth()
                     .revealBelow(glossOpen)
