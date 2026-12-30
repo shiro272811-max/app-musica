@@ -30,6 +30,7 @@ internal fun VelocimetroMounted(
     onQueue: () -> Unit = {},
     onRepeat: () -> Unit = {},
     onMore: () -> Unit = {},
+    lyric: String? = null,
 ) {
     val now = state.current
     val queue = state.queue
@@ -54,6 +55,7 @@ internal fun VelocimetroMounted(
         nowTitle = now?.title,
         nowArtist = now?.artistLine?.takeIf { it.isNotBlank() },
         nowAlbum = now?.album?.title,
+        nowLyric = lyric?.takeIf { it.isNotBlank() },
         // The play key is the widest on the band, as the picture has it.
         weights = listOf(1f, 1f, 1f, 1.7f, 1f, 1f, 1f),
         cell = { index ->

@@ -64,6 +64,7 @@ internal fun VelocimetroScreen(
     nowTitle: String? = null,
     nowArtist: String? = null,
     nowAlbum: String? = null,
+    nowLyric: String? = null,
     weights: List<Float> = List(8) { 1f },
     cell: @Composable (index: Int) -> Unit = {},
 ) {
@@ -153,6 +154,17 @@ internal fun VelocimetroScreen(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+                // The line being sung, quiet, under the song's name: the page's floor is the words.
+                if (nowLyric != null) {
+                    BasicText(
+                        nowLyric,
+                        style = Type.Aside.copy(textAlign = TextAlign.Center),
+                        color = { palette.grey.copy(alpha = 0.85f) },
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 28.dp, start = 8.dp, end = 8.dp),
                     )
                 }
             }

@@ -118,6 +118,7 @@ class VelocimetroShotTest {
                     art = art,
                     onPrevious = {},
                     onNext = {},
+                    lyric = "Ya no sé qué hacer con mi cabeza",
                 )
             }
         }
