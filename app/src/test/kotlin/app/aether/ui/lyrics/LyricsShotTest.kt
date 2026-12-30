@@ -41,7 +41,8 @@ class LyricsShotTest {
         LyricsLine(0, "夜の窓に映る私"),
         LyricsLine(4_000, "君に綴る"),
         LyricsLine(8_000, "切なくて泣いた"),
-        LyricsLine(12_000, "ラララ、歌うよ。"),
+        LyricsLine(12_000, "今日は学校へ行きます"),
+        LyricsLine(16_000, "ラララ、歌うよ。"),
     )
 
     /** A line that runs the width of the phone, to see the readings keep their place and their size. */
