@@ -55,19 +55,20 @@ internal fun VelocimetroFace(
         val band = with(density) { thickness.toPx() }
         val width = with(density) { maxWidth.toPx() }
         val height = with(density) { maxHeight.toPx() }
-        // The dial reaches the screen's edges: its outer edge is half the width, and its heart sits
-        // low enough that the arc's middle stands in the upper half, as a dial stands on its foot.
-        val outer = width / 2f
+        // The dial is wider than the screen: its outer edge passes the sides, so the band leaves the
+        // page at both ends as the picture Shiro sent has it, and its middle stands a third of the
+        // way down, under the queue.
+        val outer = width * 0.66f
         val inner = outer - band
         val middle = (outer + inner) / 2f
-        val heart = Offset(width / 2f, height * 0.62f)
+        val heart = Offset(width / 2f, height * 0.30f + outer)
         val sweep = endDeg - startDeg
         val cellDeg = sweep / cells
 
         Canvas(Modifier.fillMaxSize()) {
             // The band the controls sit on: a dark strip with an edge at both sides.
             drawArc(
-                color = palette.black.copy(alpha = 0.55f),
+                color = palette.white.copy(alpha = 0.035f),
                 startAngle = startDeg,
                 sweepAngle = sweep,
                 useCenter = false,
