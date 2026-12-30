@@ -528,12 +528,14 @@ private fun RubyGloss(
         }
         val rowPx = with(density) { glossStyle.lineHeight.toPx() }
         Canvas(Modifier.fillMaxWidth().height(with(density) { glossStyle.lineHeight.toDp() } * lineLayout.lineCount.toFloat())) {
-            val gap = 3.dp.toPx()
-            val smallest = 24.dp.toPx()
+            val gap = 4.dp.toPx()
+            val smallest = 22.dp.toPx()
+            val edge = 2.dp.toPx()
             // Where each reading wants to stand: the middle of the characters it covers, and the row
-            // of the line it fell on.
+            // of the line it fell on. A mark with no letters in it (a comma, a full stop) reads as
+            // itself and gets no reading of its own.
             val wanted = readings.mapNotNull { reading ->
-                if (reading.romaji.isBlank()) return@mapNotNull null
+                if (reading.romaji.none { it.isLetterOrDigit() }) return@mapNotNull null
                 val from = reading.start.coerceIn(0, text.length - 1)
                 val until = (reading.end - 1).coerceIn(from, text.length - 1)
                 // From the first character's box to the last one's, while the word stays on one line.
@@ -545,18 +547,26 @@ private fun RubyGloss(
                 Triple((left + right) / 2f, lineLayout.getLineForOffset(from), reading.romaji)
             }
             if (wanted.isEmpty()) return@Canvas
-            // Neighbours on the same row are what a reading has to share the width with.
+            val natural = wanted.associateWith { measurer.measure(it.third, glossStyle.copy(textAlign = TextAlign.Left, color = color), maxLines = 1).size.width }
+            // Neighbours on the same row are what a reading has to share the width with. A row whose
+            // readings together are wider than the line sets them all a size smaller, so they stay a
+            // row instead of piling onto each other.
             wanted.groupBy { it.second }.forEach { (row, onRow) ->
                 val sorted = onRow.sortedBy { it.first }
+                val total = sorted.sumOf { (natural[it] ?: 0f).toDouble() } + gap * (sorted.size - 1)
+                val room = size.width - edge * 2
+                val together = if (total > room) (room / total).toFloat().coerceIn(0.55f, 1f) else 1f
                 sorted.forEachIndexed { i, entry ->
                     val (centre, _, romaji) = entry
-                    val left = if (i > 0) (sorted[i - 1].first + centre) / 2f + gap else gap
-                    val right = if (i + 1 < sorted.size) (sorted[i + 1].first + centre) / 2f - gap else size.width - gap
-                    val room = (right - left).coerceAtLeast(smallest)
-                    val natural = measurer.measure(romaji, glossStyle.copy(textAlign = TextAlign.Left, color = color), maxLines = 1)
-                    val scale = if (natural.size.width <= room) 1f else (room / natural.size.width).coerceIn(0.6f, 1f)
-                    val layout = if (scale == 1f) {
-                        natural
+                    val width = natural[entry] ?: 0f
+                    // Its own share: from the middle of the reading before it to the middle of the one after.
+                    val left = if (i > 0) (sorted[i - 1].first + centre) / 2f + gap else edge
+                    val right = if (i + 1 < sorted.size) (sorted[i + 1].first + centre) / 2f - gap else size.width - edge
+                    val share = (right - left).coerceAtLeast(smallest)
+                    val fit = if (width <= share) 1f else (share / width).coerceIn(0.55f, 1f)
+                    val scale = minOf(together, fit)
+                    val layout = if (scale >= 0.999f) {
+                        measurer.measure(romaji, glossStyle.copy(textAlign = TextAlign.Left, color = color), maxLines = 1)
                     } else {
                         measurer.measure(
                             romaji,
@@ -569,7 +579,7 @@ private fun RubyGloss(
                             maxLines = 1,
                         )
                     }
-                    val x = (centre - layout.size.width / 2f).coerceIn(gap, (size.width - layout.size.width - gap).coerceAtLeast(gap))
+                    val x = (centre - layout.size.width / 2f).coerceIn(edge, (size.width - layout.size.width - edge).coerceAtLeast(edge))
                     drawText(layout, topLeft = Offset(x, row * rowPx))
                 }
             }
