@@ -132,7 +132,17 @@ internal fun VelocimetroFace(
                     size = Size(width, height - (heart.y - ramp)),
                 )
             }
-            // The band the controls sit on: a dark strip with an edge at both sides.
+            // The band the controls sit on: a solid strip, so the queue running behind it is hidden
+            // under it and not read through it, with a sheen on top and an edge at both sides.
+            drawArc(
+                color = palette.black,
+                startAngle = startDeg,
+                sweepAngle = sweep,
+                useCenter = false,
+                topLeft = Offset(heart.x - middle, heart.y - middle),
+                size = Size(middle * 2f, middle * 2f),
+                style = Stroke(width = band, cap = StrokeCap.Butt),
+            )
             drawArc(
                 color = palette.white.copy(alpha = 0.035f),
                 startAngle = startDeg,
