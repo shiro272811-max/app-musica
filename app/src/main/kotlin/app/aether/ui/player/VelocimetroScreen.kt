@@ -20,6 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -56,18 +59,35 @@ internal fun VelocimetroScreen(
     val palette = LocalSincopaTheme.current.palette
     BoxWithConstraints(modifier.fillMaxSize().background(palette.black)) {
         val edge = 20.dp
-        // The queue starts at the top of the page and is cut by the band: what has already gone by
-        // sits half out of the top, as a queue that has been scrolling does.
         val rowHeight = 64.dp
         val gap = 10.dp
-        Column(
+        // The queue lives in the strip above the band's crown and nowhere else: the list is cut at
+        // that line and its last row fades into the dark, so no row can ever show beside or under
+        // the band, where a stray time or a cut number would be all that was left of it.
+        val crown = maxHeight * VelocimetroGeometry.TopOfHeight
+        Box(
             Modifier
                 .fillMaxWidth()
-                .offset(y = (-14).dp)
-                .padding(horizontal = edge),
-            verticalArrangement = Arrangement.spacedBy(gap),
+                .height(crown)
+                .clipToBounds(),
         ) {
-            rows.forEach { row -> RowOf(row, rowHeight) }
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .offset(y = (-14).dp)
+                    .padding(horizontal = edge),
+                verticalArrangement = Arrangement.spacedBy(gap),
+            ) {
+                rows.forEach { row -> RowOf(row, rowHeight) }
+            }
+            // The rows go into the dark rather than being sliced by the band.
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(72.dp)
+                    .background(Brush.verticalGradient(0f to Color.Transparent, 1f to palette.black)),
+            )
         }
         // The dial stands over the queue: the rows slide behind its band and are lost in the dark.
         Box(Modifier.fillMaxSize()) {

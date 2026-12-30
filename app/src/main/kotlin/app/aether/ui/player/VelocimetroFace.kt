@@ -38,6 +38,15 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
+/** The dial's proportions, kept in one place: the page and the queue above it both need them. */
+internal object VelocimetroGeometry {
+    /** The dial's outer edge, as a share of the page's width: wider than the page, so the band leaves it. */
+    const val OuterOfWidth = 0.66f
+
+    /** How far down the page the band's crown stands, as a share of its height. */
+    const val TopOfHeight = 0.30f
+}
+
 /**
  * The speedometer face: the arc the controls sit on, the marks of the dial under it, one thin hand
  * and the song's time at the heart. It is drawn, not photographed, because every part of it moves:
@@ -78,10 +87,10 @@ internal fun VelocimetroFace(
         // The dial is wider than the screen: its outer edge passes the sides, so the band leaves the
         // page at both ends as the picture Shiro sent has it, and its middle stands a third of the
         // way down, under the queue.
-        val outer = width * 0.66f
+        val outer = width * VelocimetroGeometry.OuterOfWidth
         val inner = outer - band
         val middle = (outer + inner) / 2f
-        val heart = Offset(width / 2f, height * 0.30f + outer)
+        val heart = Offset(width / 2f, height * VelocimetroGeometry.TopOfHeight + outer)
         val sweep = endDeg - startDeg
         // Where each cell begins, as a fraction of the sweep: 0, then each weight's share, to 1.
         val total = weights.sum().takeIf { it > 0f } ?: 1f
