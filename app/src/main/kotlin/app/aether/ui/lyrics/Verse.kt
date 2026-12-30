@@ -547,13 +547,13 @@ private fun RubyGloss(
                 Triple((left + right) / 2f, lineLayout.getLineForOffset(from), reading.romaji)
             }
             if (wanted.isEmpty()) return@Canvas
-            val natural = wanted.associateWith { measurer.measure(it.third, glossStyle.copy(textAlign = TextAlign.Left, color = color), maxLines = 1).size.width }
+            val natural = wanted.associateWith { measurer.measure(it.third, glossStyle.copy(textAlign = TextAlign.Left, color = color), maxLines = 1).size.width.toFloat() }
             // Neighbours on the same row are what a reading has to share the width with. A row whose
             // readings together are wider than the line sets them all a size smaller, so they stay a
             // row instead of piling onto each other.
             wanted.groupBy { it.second }.forEach { (row, onRow) ->
                 val sorted = onRow.sortedBy { it.first }
-                val total = sorted.sumOf { (natural[it] ?: 0f).toDouble() } + gap * (sorted.size - 1)
+                val total = sorted.sumOf { (natural[it] ?: 0f).toDouble() } + (gap * (sorted.size - 1)).toDouble()
                 val room = size.width - edge * 2
                 val together = if (total > room) (room / total).toFloat().coerceIn(0.55f, 1f) else 1f
                 sorted.forEachIndexed { i, entry ->
