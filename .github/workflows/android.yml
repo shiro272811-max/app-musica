@@ -17,6 +17,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '24'
+      # Robolectric's Android jar is fetched from Maven the first time a render runs; the runner's
+      # network drops that download now and then, which killed a whole render. Kept between runs.
+      - name: Cache de Robolectric
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: robolectric-${{ runner.os }}-${{ hashFiles('**/*.gradle.kts') }}
+          restore-keys: robolectric-${{ runner.os }}-
       - name: Firma
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -58,7 +66,18 @@ jobs:
         if: always()
         run: |
           set +e
-          ./gradlew :app:testDebugUnitTest --tests "*ShotTest*" --console=plain 2>&1 | tee /tmp/render.log
+          # El jar de Robolectric se baja de Maven y la red del runner falla de vez en cuando; se
+          # reintenta tres veces antes de darlo por perdido.
+          for intento in 1 2 3; do
+            ./gradlew :app:testDebugUnitTest --tests "*ShotTest*" --console=plain > /tmp/render.log 2>&1
+            if grep -q "BUILD SUCCESSFUL" /tmp/render.log; then
+              echo "render ok en el intento $intento"
+              break
+            fi
+            echo "intento $intento fallo; reintento en 20 s"
+            sleep 20
+          done
+          tail -40 /tmp/render.log
           echo "render terminado"
           exit 0
 
