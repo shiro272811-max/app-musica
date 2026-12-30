@@ -251,7 +251,7 @@ fun CuadranteDeck(
                 val a = ang * PI.toFloat() / 180f
                 val larga = i % 5 == 0
                 val r1 = px(ARCO_R)
-                val r2 = px(ARCO_R - if (larga) 112f else 62f)
+                val r2 = px(ARCO_R - if (larga) 118f else 66f)
                 drawLine(
                     color = if (larga) Color(0xFFE8E5EA) else Color(0xFF8A868C),
                     start = Offset(px(ARCO_CX) + r1 * cos(a), px(ARCO_CY) + r1 * sin(a)),
@@ -262,8 +262,8 @@ fun CuadranteDeck(
             // 6) La aguja roja: marca por donde va la cancion, con su punto en
             // la punta de adentro. Nace a la izquierda y barre hasta la derecha.
             val aAguja = (180f + 180f * avance) * PI.toFloat() / 180f
-            val rAfuera = px(ARCO_R - 130f)
-            val rAdentro = px(ARCO_R - 340f)
+            val rAfuera = px(ARCO_R - 74f)
+            val rAdentro = px(ARCO_R - 232f)
             drawLine(
                 color = ACENTO,
                 start = Offset(px(ARCO_CX) + rAfuera * cos(aAguja), px(ARCO_CY) + rAfuera * sin(aAguja)),
@@ -272,7 +272,7 @@ fun CuadranteDeck(
             )
             drawCircle(
                 color = ACENTO,
-                radius = px(17f),
+                radius = px(15f),
                 center = Offset(px(ARCO_CX) + rAdentro * cos(aAguja), px(ARCO_CY) + rAdentro * sin(aAguja)),
             )
 
@@ -307,8 +307,8 @@ fun CuadranteDeck(
 }
 
 private const val ARCO_CX = 540f
-private const val ARCO_CY = 2960f
-private const val ARCO_R = 960f
+private const val ARCO_CY = 3065f
+private const val ARCO_R = 1150f
 
 private fun DrawScope.texto(
     medidor: TextMeasurer,
