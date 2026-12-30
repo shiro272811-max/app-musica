@@ -376,7 +376,7 @@ class TemaShotsTest {
 
         foto("cuadrante-deck")
         // La tecla MENU del mueble, en el marco de 1080 x 2340.
-        toque(950f, 1747f)
+        toque(957f, 1847f)
         assertTrue(abierta.value, "la tecla MENU no abrio la ruleta")
         foto("cuadrante-ruleta-abierta")
 
@@ -387,7 +387,7 @@ class TemaShotsTest {
         assertTrue(!abierta.value, "tocar un nombre no cerro la ruleta")
 
         // Se vuelve a abrir y se cierra con el chevron de la esquina.
-        toque(950f, 1747f)
+        toque(957f, 1847f)
         assertTrue(abierta.value, "la ruleta no se volvio a abrir")
         toque(60f, 230f)
         assertTrue(!abierta.value, "el chevron no cerro la ruleta")
