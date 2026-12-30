@@ -135,6 +135,13 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
     LaunchedEffect(timedLines) {
         glossState.value = timedLines?.let { lines -> withContext(Dispatchers.Default) { Romaniser.lines(lines) } }.orEmpty()
     }
+    // Where each word of each line sits and how it is read, for the sky's stars: worked out with the
+    // lines' letters, off the main thread, so no dictionary is ever read while a frame is being drawn.
+    val alignedState = remember(timedLines) { androidx.compose.runtime.mutableStateOf<List<List<Romaniser.Reading>>>(emptyList()) }
+    LaunchedEffect(timedLines) {
+        alignedState.value = timedLines?.let { lines -> withContext(Dispatchers.Default) { Romaniser.aligned(lines) } }.orEmpty()
+    }
+    val aligned = alignedState.value
     val glosses = glossState.value
     val readable = glosses.any { it != null }
     val shownGlosses = if (romanise && readable) glosses else emptyList()
@@ -166,7 +173,7 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
                     Box(Modifier.fillMaxWidth().height(170.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(0.45f to Ink.Black, 1f to Color.Transparent)))
                     Box(Modifier.fillMaxWidth().height(150.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(0f to Color.Transparent, 0.6f to Ink.Black)))
                 }
-                else -> Constellations(words.lines, if (shownGlosses.isEmpty()) null else Romaniser.japanese(words.lines.map { it.text }), position, playback.isPlaying, Modifier.fillMaxSize())
+                else -> Constellations(words.lines, if (shownGlosses.isEmpty()) null else aligned, position, playback.isPlaying, Modifier.fillMaxSize())
             }
             is Words.Untimed -> {
                 // Words with no times are a page read by hand: it scrolls before the pane goes.
@@ -244,10 +251,11 @@ private class Figure(val centre: Offset, val stars: List<Star>, val start: Long,
  * Charts the sky: each sung line a figure, its words left to right with a wandering rise and fall,
  * each figure a screen's width from the last in a heading that wanders too. A phrase in a script
  * written without spaces (Chinese, Japanese) is a star to each character, as it's sung. With
- * [japanese] given (romanisation asked for), each star's small word is its reading in Latin letters.
+ * [readings] given (romanisation asked for), each star's small word is the reading of the word it
+ * starts, in Latin letters, worked out off the main thread before the sky is charted.
  * Deterministic: the same song always makes the same sky.
  */
-private fun chart(lines: List<LyricsLine>, w: Float, h: Float, japanese: Boolean?): List<Figure> {
+private fun chart(lines: List<LyricsLine>, w: Float, h: Float, readings: List<List<Romaniser.Reading>>?): List<Figure> {
     val figures = ArrayList<Figure>()
     var centre = Offset.Zero
     var heading = 0f
@@ -266,10 +274,20 @@ private fun chart(lines: List<LyricsLine>, w: Float, h: Float, japanese: Boolean
         val k = units.size
         val spread = min(w * 0.74f, k * w * 0.15f)
         var y = 0f
+        // Where each unit sits in the line, so a reading can be given to the unit that starts its word.
+        val lineReadings = readings?.getOrNull(i).orEmpty()
+        var cursor = 0
         val stars = units.mapIndexed { j, unit ->
             val x = if (k == 1) 0f else -spread / 2f + spread * j / (k - 1) + (rnd.nextFloat() - 0.5f) * w * 0.05f
             y = (y + (rnd.nextFloat() - 0.5f) * h * 0.16f).coerceIn(-h * 0.17f, h * 0.17f)
-            val reading = japanese?.let { Romaniser.romanise(unit.text, it) } ?: unit.text
+            val at = line.text.indexOf(unit.text, cursor).let { if (it >= 0) it else cursor }
+            cursor = at + unit.text.length
+            // The reading stands under the first unit of the word it reads; the rest of the word's
+            // units keep only their own character, so a word read once is never read twice.
+            val reading = when {
+                readings == null -> unit.text
+                else -> lineReadings.firstOrNull { it.start == at }?.romaji.orEmpty()
+            }
             Star(centre + Offset(x, y), unit.text, unit.startMs, reading)
         }
         figures += Figure(centre, stars, line.startMs, end)
@@ -334,13 +352,13 @@ private fun DrawScope.stamp(image: ImageBitmap, at: Offset, extent: Float, alpha
 private fun FluidSpring.progress(ms: Long): Float = if (ms <= 0) 0f else (1f + solve(-1f, 0f, ms / 1000f).first)
 
 @Composable
-private fun Constellations(lines: List<LyricsLine>, japanese: Boolean?, position: State<Long>, playing: Boolean, modifier: Modifier) {
+private fun Constellations(lines: List<LyricsLine>, readings: List<List<Romaniser.Reading>>?, position: State<Long>, playing: Boolean, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
     val reduce = LocalReduceMotion.current
     BoxWithConstraints(modifier) {
         val w = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
-        val figures = remember(lines, w, h, japanese) { chart(lines, w, h, japanese) }
+        val figures = remember(lines, w, h, readings) { chart(lines, w, h, readings) }
         val dust = remember(w, h) {
             val rnd = Random(2026)
             List(150) { Dust(rnd.nextFloat() * w, rnd.nextFloat() * h, 0.6f + rnd.nextFloat() * 1.2f, 0.08f + rnd.nextFloat() * 0.32f, rnd.nextFloat() * 6.28f) }
@@ -487,7 +505,7 @@ private fun DrawScope.drawFigure(f: Figure, live: Boolean, t: Long, alpha: Float
 }
 
 private val BigWord = TextStyle(fontFamily = Serif, fontWeight = FontWeight.W500, fontSize = 34.sp, lineHeight = 38.sp)
-private val SmallWord = TextStyle(fontFamily = Sans, fontWeight = FontWeight.W500, fontSize = 10.sp, lineHeight = 12.sp)
+private val SmallWord = TextStyle(fontFamily = Sans, fontWeight = FontWeight.W500, fontSize = 11.sp, lineHeight = 13.sp)
 
 private fun label(measurer: TextMeasurer, cache: HashMap<String, TextLayoutResult>, word: String, big: Boolean, density: Density): TextLayoutResult =
     cache.getOrPut((if (big) "B" else "s") + word) { measurer.measure(word, if (big) BigWord else SmallWord, density = density) }

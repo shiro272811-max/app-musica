@@ -108,7 +108,7 @@ private val BackingSize = 23.sp
 private val BackingLeading = 29.sp
 
 /** Latin letters under a line in another script: the serif's italic, as an aside is. */
-private val GlossStyle = TextStyle(fontFamily = Serif, fontStyle = FontStyle.Italic, fontWeight = FontWeight.W500, fontSize = 20.sp, lineHeight = 25.sp)
+private val GlossStyle = TextStyle(fontFamily = Serif, fontStyle = FontStyle.Italic, fontWeight = FontWeight.W500, fontSize = 22.sp, lineHeight = 27.sp)
 
 /**
  * Latin letters first: the words in their own script under their Latin letters, at the aside's size
