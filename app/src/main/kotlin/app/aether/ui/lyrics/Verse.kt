@@ -549,22 +549,18 @@ private fun RubyGloss(
             if (wanted.isEmpty()) return@Canvas
             val natural = wanted.associateWith { measurer.measure(it.third, glossStyle.copy(textAlign = TextAlign.Left, color = color), maxLines = 1).size.width.toFloat() }
             // Neighbours on the same row are what a reading has to share the width with. A row whose
-            // readings together are wider than the line sets them all a size smaller, so they stay a
-            // row instead of piling onto each other.
+            // readings together are wider than the line sets them all a size smaller first, so they
+            // stay a row; then each one is set under its own word and, where that would run into the
+            // one before it, moved along until it clears it. Nothing is ever drawn over anything.
             wanted.groupBy { it.second }.forEach { (row, onRow) ->
                 val sorted = onRow.sortedBy { it.first }
                 val total = sorted.sumOf { (natural[it] ?: 0f).toDouble() } + (gap * (sorted.size - 1)).toDouble()
                 val room = size.width - edge * 2
                 val together = if (total > room) (room / total).toFloat().coerceIn(0.55f, 1f) else 1f
-                sorted.forEachIndexed { i, entry ->
+                var after = edge
+                sorted.forEach { entry ->
                     val (centre, _, romaji) = entry
-                    val width = natural[entry] ?: 0f
-                    // Its own share: from the middle of the reading before it to the middle of the one after.
-                    val left = if (i > 0) (sorted[i - 1].first + centre) / 2f + gap else edge
-                    val right = if (i + 1 < sorted.size) (sorted[i + 1].first + centre) / 2f - gap else size.width - edge
-                    val share = (right - left).coerceAtLeast(smallest)
-                    val fit = if (width <= share) 1f else (share / width).coerceIn(0.55f, 1f)
-                    val scale = minOf(together, fit)
+                    val scale = together
                     val layout = if (scale >= 0.999f) {
                         measurer.measure(romaji, glossStyle.copy(textAlign = TextAlign.Left, color = color), maxLines = 1)
                     } else {
@@ -579,8 +575,12 @@ private fun RubyGloss(
                             maxLines = 1,
                         )
                     }
-                    val x = (centre - layout.size.width / 2f).coerceIn(edge, (size.width - layout.size.width - edge).coerceAtLeast(edge))
-                    drawText(layout, topLeft = Offset(x, row * rowPx))
+                    val lastLeft = (size.width - edge - layout.size.width).coerceAtLeast(edge)
+                    val left = (centre - layout.size.width / 2f).coerceIn(edge, lastLeft).coerceAtLeast(after.coerceAtMost(lastLeft))
+                    drawText(layout, topLeft = Offset(left, row * rowPx))
+                    after = left + layout.size.width + gap
+                    // A reading pushed past the end takes the room of the one before it, never the wall.
+                    if (after > size.width - edge) after = size.width - edge
                 }
             }
         }
