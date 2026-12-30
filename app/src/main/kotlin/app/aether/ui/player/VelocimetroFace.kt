@@ -46,7 +46,7 @@ internal fun VelocimetroFace(
     cells: Int = 8,
     startDeg: Float = 200f,
     endDeg: Float = 340f,
-    thickness: Dp = 54.dp,
+    thickness: Dp = 64.dp,
     cell: @Composable (index: Int, midDeg: Float) -> Unit = { _, _ -> },
 ) {
     val palette = LocalSincopaTheme.current.palette
@@ -147,11 +147,12 @@ internal fun VelocimetroFace(
             ) { cell(i, mid) }
         }
 
-        // The song's time at the heart of the dial: gone, and what is left under it.
+        // The song's time just under the heart of the dial, where the hand never crosses it: gone,
+        // and what is left beneath.
         Column(
             Modifier
                 .align(Alignment.TopCenter)
-                .offset { IntOffset(0, (heart.y - with(density) { 34.dp.toPx() }).roundToInt()) },
+                .offset { IntOffset(0, (heart.y + with(density) { 22.dp.toPx() }).roundToInt()) },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             BasicText(elapsed, style = Type.Title.copy(textAlign = TextAlign.Center), color = { palette.white })
