@@ -93,9 +93,9 @@ object Japanese {
 
     /** The line in Latin letters, a space between words; null when there is nothing to read. */
     fun romanise(text: String): String? {
-        val readings = readings(text)
-        if (readings.isEmpty()) return null
-        return readings.joinToString(" ") { it.romaji }.trim().takeIf { it.isNotEmpty() }
+        val words = readings(text)
+        if (words.isEmpty()) return null
+        return words.joinToString(" ") { it.romaji }.trim().takeIf { it.isNotEmpty() }
     }
 
     /**
