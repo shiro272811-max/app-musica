@@ -30,12 +30,14 @@ import kotlin.math.sin
 /**
  * The speedometer face: the arc the controls sit on, the marks of the dial under it, one thin hand
  * and the song's time at the heart. It is drawn, not photographed, because every part of it moves:
- * the hand follows the song, the marks it has passed light up, and the controls are placed by the
- * same circle.
+ * the hand follows the song, and the controls are placed by the same circle.
  *
  * Angles are in degrees, clockwise from three o'clock, the way a Canvas draws them: 200° is past
  * nine o'clock, 340° is past three, so the arc opens downward and its middle is the top of the
  * screen.
+ *
+ * [weights] are the widths of the cells along the band, in the order they go round it: the middle
+ * one is wider where the middle one is the play key, as a dial's main control is.
  */
 @Composable
 internal fun VelocimetroFace(
@@ -43,11 +45,11 @@ internal fun VelocimetroFace(
     elapsed: String,
     remaining: String,
     modifier: Modifier = Modifier,
-    cells: Int = 8,
+    weights: List<Float> = List(8) { 1f },
     startDeg: Float = 200f,
     endDeg: Float = 340f,
     thickness: Dp = 64.dp,
-    cell: @Composable (index: Int, midDeg: Float) -> Unit = { _, _ -> },
+    cell: @Composable (index: Int) -> Unit = {},
 ) {
     val palette = LocalSincopaTheme.current.palette
     BoxWithConstraints(modifier.fillMaxSize()) {
@@ -63,7 +65,17 @@ internal fun VelocimetroFace(
         val middle = (outer + inner) / 2f
         val heart = Offset(width / 2f, height * 0.30f + outer)
         val sweep = endDeg - startDeg
-        val cellDeg = sweep / cells
+        // Where each cell begins, as a fraction of the sweep: 0, then each weight's share, to 1.
+        val total = weights.sum().takeIf { it > 0f } ?: 1f
+        val edges = buildList {
+            add(0f)
+            var running = 0f
+            for (w in weights) {
+                running += w / total
+                add(running)
+            }
+        }
+        val angleAt = { fraction: Float -> startDeg + fraction * sweep }
 
         Canvas(Modifier.fillMaxSize()) {
             // The band the controls sit on: a dark strip with an edge at both sides.
@@ -94,9 +106,9 @@ internal fun VelocimetroFace(
                 size = Size(inner * 2f, inner * 2f),
                 style = Stroke(width = 1.dp.toPx()),
             )
-            // One divider between two controls, every cell.
-            for (i in 0..cells) {
-                val a = startDeg + i * cellDeg
+            // One divider between two controls, at every edge.
+            for (fraction in edges) {
+                val a = angleAt(fraction)
                 drawLine(
                     color = palette.white.copy(alpha = 0.16f),
                     start = onCircle(heart, inner, a),
@@ -133,18 +145,18 @@ internal fun VelocimetroFace(
             drawCircle(palette.signal, radius = 3.5.dp.toPx(), center = onCircle(heart, inner * 0.10f, hand))
         }
 
-        // One slot per control, standing upright on the band where its cell's middle is.
-        val chord = 2f * middle * sin((cellDeg / 2f) * PI.toFloat() / 180f)
-        for (i in 0 until cells) {
-            val mid = startDeg + (i + 0.5f) * cellDeg
+        // One slot per control, standing upright on the band where its own cell's middle is.
+        for (i in weights.indices) {
+            val mid = angleAt((edges[i] + edges[i + 1]) / 2f)
             val point = onCircle(heart, middle, mid)
-            val slotW = with(density) { (chord * 0.98f).toDp() }
+            val span = (edges[i + 1] - edges[i]) * sweep
+            val chord = 2f * middle * sin((span / 2f) * PI.toFloat() / 180f)
             Box(
                 Modifier
                     .offset { IntOffset((point.x - chord / 2f).roundToInt(), (point.y - band / 2f).roundToInt()) }
-                    .size(slotW, thickness),
+                    .size(with(density) { (chord * 0.98f).toDp() }, thickness),
                 contentAlignment = Alignment.Center,
-            ) { cell(i, mid) }
+            ) { cell(i) }
         }
 
         // The song's time just under the heart of the dial, where the hand never crosses it: gone,

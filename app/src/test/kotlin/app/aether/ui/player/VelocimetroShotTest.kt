@@ -4,13 +4,18 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.dp
+import app.aether.core.designsystem.component.Glyph
+import app.aether.core.designsystem.component.Icon
 import app.aether.core.designsystem.theme.Ink
+import app.aether.core.designsystem.theme.Type
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -21,8 +26,9 @@ import java.io.File
 import java.io.FileOutputStream
 
 /**
- * The speedometer face drawn off the phone, at a phone's size, so the arc, the marks and the hand
- * can be looked at against the picture Shiro sent before anything is built into the player.
+ * The speedometer face drawn off the phone, at a phone's size, so the arc, the marks, the hand and
+ * the keys on the band can be looked at against the picture Shiro sent before anything is built
+ * into the player.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w411dp-h914dp-xxhdpi", application = android.app.Application::class)
@@ -32,10 +38,13 @@ class VelocimetroShotTest {
     @get:Rule
     val compose = createComposeRule()
 
+    /** The keys of the band, as the picture has them: the play key in the middle, and wider. */
+    private val weights = listOf(1f, 1f, 1f, 1.7f, 1f, 1f, 1f)
+
     @Test
     fun face() = shoot("velocimetro", 0.18f)
 
-    /** The hand a quarter of the way round, to see the marks it has passed and the ones ahead. */
+    /** The hand further round, to see the marks it has passed and the ones ahead. */
     @Test
     fun faceFar() = shoot("velocimetro-lejos", 0.62f)
 
@@ -47,7 +56,18 @@ class VelocimetroShotTest {
                     progress = progress,
                     elapsed = "0:24",
                     remaining = "-2:45",
-                )
+                    weights = weights,
+                ) { index ->
+                    when (index) {
+                        0 -> Icon(Glyph.Shuffle, color = { Color.White.copy(alpha = 0.86f) }, size = 19.dp)
+                        1 -> Icon(Glyph.Heart, color = { Color.White.copy(alpha = 0.86f) }, size = 20.dp)
+                        2 -> BasicText("99", style = Type.Title, color = { Color.White.copy(alpha = 0.86f) })
+                        3 -> Icon(Glyph.Play, color = { Color.White }, size = 26.dp)
+                        4 -> Icon(Glyph.Queue, color = { Color.White.copy(alpha = 0.86f) }, size = 20.dp)
+                        5 -> Icon(Glyph.Repeat, color = { Color.White.copy(alpha = 0.86f) }, size = 19.dp)
+                        else -> Icon(Glyph.More, color = { Color.White.copy(alpha = 0.86f) }, size = 20.dp)
+                    }
+                }
             }
         }
         compose.mainClock.advanceTimeBy(1_000)
