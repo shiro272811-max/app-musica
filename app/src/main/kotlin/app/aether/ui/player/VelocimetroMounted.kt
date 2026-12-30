@@ -34,12 +34,10 @@ internal fun VelocimetroMounted(
     val now = state.current
     val queue = state.queue
     // The song playing and the ones after it: what a queue is for.
-    val from = if (state.index >= 0) state.index else 0
+    val from = if (state.index >= 0) maxOf(0, state.index - 1) else 0
     val rows = queue.drop(from).take(9).mapIndexed { offset, track ->
-        track.toRow(
-            playing = offset == 0 && state.index >= 0,
-            heard = if (offset == 0) state.heard else null,
-        )
+        val playing = state.index >= 0 && from + offset == state.index
+        track.toRow(playing = playing, heard = if (playing) state.heard else null)
     }
     val duration = state.durationMs.takeIf { it > 0 } ?: now?.durationMs ?: 0L
     val progress = if (duration > 0) (positionMs.toFloat() / duration).coerceIn(0f, 1f) else 0f
@@ -56,6 +54,8 @@ internal fun VelocimetroMounted(
         nowTitle = now?.title,
         nowArtist = now?.artistLine?.takeIf { it.isNotBlank() },
         nowAlbum = now?.album?.title,
+        // The play key is the widest on the band, as the picture has it.
+        weights = listOf(1f, 1f, 1f, 1.7f, 1f, 1f, 1f),
         cell = { index ->
             val key = when (index) {
                 0 -> VelocimetroKey.Shuffle
