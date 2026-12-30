@@ -138,7 +138,7 @@ fun SettingsScreen() {
                     Words(
                         "YouTube Music",
                         if (session != null) "Signed in. Home, your library and mixes are your own."
-                        else "Sign in on Google's own page for your Home, library and mixes. AETHER never sees your password.",
+                        else "Sign in on Google's own page for your Home, library and mixes. Síncopa never sees your password.",
                         Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(WordsToKey))
@@ -158,7 +158,7 @@ fun SettingsScreen() {
             Section("Sources") {
                 Words(
                     "Your own sources",
-                    "Add a source by its address: your own server, or a library that speaks the addon protocol BitChord and LastWave use. For a song from YouTube Music, your sources are asked first for an exact copy (the same recording, the same length); the first that has one plays it, lossless when it is, and YouTube Music plays whatever they don't have. AETHER plays open media only, and ships no sources.",
+                    "Add a source by its address: your own server, or a library that speaks the addon protocol BitChord and LastWave use. For a song from YouTube Music, your sources are asked first for an exact copy (the same recording, the same length); the first that has one plays it, lossless when it is, and YouTube Music plays whatever they don't have. Síncopa plays open media only, and ships no sources.",
                     Modifier.padding(vertical = 18.dp),
                 )
                 val output by container.losslessOutput.state.collectAsStateWithLifecycle()
@@ -184,13 +184,13 @@ fun SettingsScreen() {
                 Way(
                     "Music folders",
                     phoneFolders?.let { f -> songsIncluded(f, phoneChoice).let { n -> "${songCount(n)} from the folders you've chosen. Voice notes and other apps' audio are left out unless you add them." } }
-                        ?: "Choose which of the phone's folders AETHER reads. They show on Listen, under On this phone.",
+                        ?: "Choose which of the phone's folders Síncopa reads. They show on Listen, under On this phone.",
                     "Choose",
                 ) { actions.nav.open(Route.MusicFolders()) }
                 Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Words(
                         "Lyrics files",
-                        if (lyricsFolders.isEmpty()) "A song's words are read from its own file. To read .lrc files beside your songs (Song.lrc for Song.flac), let AETHER read the folder they're in."
+                        if (lyricsFolders.isEmpty()) "A song's words are read from its own file. To read .lrc files beside your songs (Song.lrc for Song.flac), let Síncopa read the folder they're in."
                         else "The .lrc files in ${lyricsFolders.joinToString { folderName(it) }}, for the songs beside them, and the words inside every song's own file.",
                         Modifier.weight(1f),
                     )
@@ -262,12 +262,12 @@ fun SettingsScreen() {
                 // Only for a TV that shows AETHER's own screen: Google's standard player shows no words.
                 if (app.aether.cast.CastOptions.ownReceiver(context)) Toggle(
                     "Lyrics on the TV",
-                    "Casting to a TV that shows AETHER's own screen, the words come up full screen there with the song, as they're sung, the song's name above them and where the words are from below. Off, the TV opens on the song. Either way, the OK key on the TV's remote turns them on and off.",
+                    "Casting to a TV that shows Síncopa's own screen, the words come up full screen there with the song, as they're sung, the song's name above them and where the words are from below. Off, the TV opens on the song. Either way, the OK key on the TV's remote turns them on and off.",
                     castLyrics,
                 ) { settings.setCastLyrics(!castLyrics) }
                 Toggle(
                     "Words on the cover",
-                    "Now Playing's cover carries its song in small capitals across it: AETHER's mark and its place in the queue, lines of its words, its name. Off, the cover is only the cover.",
+                    "Now Playing's cover carries its song in small capitals across it: Síncopa's mark and its place in the queue, lines of its words, its name. Off, the cover is only the cover.",
                     coverWords,
                 ) { settings.setCoverWords(!coverWords) }
                 Toggle(
@@ -303,7 +303,7 @@ fun SettingsScreen() {
                 Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Words(
                         "Your playlists",
-                        "Bring playlists in from a file or a public playlist's link (Spotify, Apple Music, M3U, CSV, AETHER's own), or keep every one of yours, and your liked songs, in one AETHER file. Nothing is ever doubled.",
+                        "Bring playlists in from a file or a public playlist's link (Spotify, Apple Music, M3U, CSV, Síncopa's own), or keep every one of yours, and your liked songs, in one Síncopa file. Nothing is ever doubled.",
                         Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(WordsToKey))
@@ -322,7 +322,7 @@ fun SettingsScreen() {
                 if (container.updates.looksByItself) {
                     Toggle(
                         "Look for updates",
-                        "When AETHER opens, it asks GitHub, at most every few hours, whether there's a newer release, and offers it. Nothing about you goes with the question. The update is checked against the release and signed like your AETHER before Android is asked to install it.",
+                        "When Síncopa opens, it asks GitHub, at most every few hours, whether there's a newer release, and offers it. Nothing about you goes with the question. The update is checked against the release and signed like your Síncopa before Android is asked to install it.",
                         updatesAutomatic,
                     ) { container.updates.setAutomatic(!updatesAutomatic) }
                 }
@@ -431,8 +431,8 @@ private fun AddedSource(
             wantsLossless && !output.capable -> "$host. It asks to be used only with an output that carries lossless audio: wired or USB headphones, HDMI, or Bluetooth on LDAC, LHDC or aptX Lossless. " +
                 when {
                     output.bluetoothCodec != null -> "Your headphones are on ${output.bluetoothCodec}, so it waits."
-                    output.bluetoothCodecUnknown && !nearbyGranted -> "Android tells AETHER your headphones' codec only with Nearby devices."
-                    output.needsCompanion -> "Android names your headphones' codec only to an app it knows them by: allow AETHER once, and it can tell when they play over LDAC."
+                    output.bluetoothCodecUnknown && !nearbyGranted -> "Android tells Síncopa your headphones' codec only with Nearby devices."
+                    output.needsCompanion -> "Android names your headphones' codec only to an app it knows them by: allow Síncopa once, and it can tell when they play over LDAC."
                     output.bluetoothCodecUnknown -> "Android hasn't named your headphones' codec yet: it does when they connect."
                     else -> "None is connected, so it waits."
                 } + (companionTrouble?.let { " ($it)" }.orEmpty())

@@ -64,7 +64,7 @@ fun UpdateSheet(updates: UpdateCenter) {
     ) {
         when (val s = state) {
             UpdateState.Idle, UpdateState.Checking -> {
-                Heading("Software update", "Looking for a newer AETHER", listOf("Asking GitHub for the newest release. Nothing about you goes with it."))
+                Heading("Software update", "Looking for a newer Síncopa", listOf("Asking GitHub for the newest release. Nothing about you goes with it."))
                 Box(Modifier.fillMaxWidth().padding(top = 28.dp), contentAlignment = Alignment.Center) { GridDots() }
             }
             is UpdateState.UpToDate -> {
@@ -84,7 +84,7 @@ fun UpdateSheet(updates: UpdateCenter) {
                     ),
                 )
                 if (!s.canInstall && s.release.apk != null) {
-                    Note("This copy of AETHER is a test build, so the release installs from its page on GitHub.")
+                    Note("This copy of Síncopa is a test build, so the release installs from its page on GitHub.")
                 }
             }
             is UpdateState.Downloading -> {
@@ -92,7 +92,7 @@ fun UpdateSheet(updates: UpdateCenter) {
                 Heading(
                     "Downloading",
                     "Síncopa ${s.release.version}",
-                    listOf(s.total?.let { "${megabytes(s.done)} of ${megabytes(it)}" } ?: megabytes(s.done), "Keep listening: pull this away, and AETHER asks again when it's ready."),
+                    listOf(s.total?.let { "${megabytes(s.done)} of ${megabytes(it)}" } ?: megabytes(s.done), "Keep listening: pull this away, and Síncopa asks again when it's ready."),
                 )
                 Filling(progress)
                 Actions(listOf(Action(Glyph.Close, "Stop") { updates.cancel() }))
@@ -102,7 +102,7 @@ fun UpdateSheet(updates: UpdateCenter) {
                 Filling(1f)
             }
             is UpdateState.NeedsPermission -> {
-                Heading("One more step", "Allow AETHER to install updates", listOf("Android asks once. Turn on Allow from this source, then come back to AETHER."))
+                Heading("One more step", "Allow Síncopa to install updates", listOf("Android asks once. Turn on Allow from this source, then come back to Síncopa."))
                 Actions(listOf(Action(Glyph.Forward, "Open Android settings") { openSettings(context, updates) }, github(s.release)))
             }
             is UpdateState.Installing -> {
@@ -115,8 +115,8 @@ fun UpdateSheet(updates: UpdateCenter) {
                     UpdateProblem.NOTHING_TO_DOWNLOAD -> "Nothing to download here" to "This release has no app attached. Get it from its page on GitHub."
                     UpdateProblem.DOWNLOAD -> "The download stopped" to "It didn't finish. Check your connection and try again, or get it from GitHub."
                     UpdateProblem.CORRUPT -> "The download doesn't match" to "It isn't the file the release lists, so it wasn't installed. Try again, or get it from GitHub."
-                    UpdateProblem.OTHER_APP -> "This can't replace your AETHER" to "It isn't signed like the AETHER on your phone, so Android won't install it over it. Get it from GitHub instead."
-                    UpdateProblem.NOT_NEWER -> "Nothing newer to install" to "The download isn't newer than your AETHER."
+                    UpdateProblem.OTHER_APP -> "This can't replace your Síncopa" to "It isn't signed like the Síncopa on your phone, so Android won't install it over it. Get it from GitHub instead."
+                    UpdateProblem.NOT_NEWER -> "Nothing newer to install" to "The download isn't newer than your Síncopa."
                     UpdateProblem.INSTALL -> "The update didn't install" to (s.detail?.let { "Android said: ${it.take(120)}. " }.orEmpty() + "Try again, or get it from GitHub.")
                 }
                 Heading("Software update", title, listOf(line))
