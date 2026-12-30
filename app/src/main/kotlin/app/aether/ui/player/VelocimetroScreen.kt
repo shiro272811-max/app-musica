@@ -1,6 +1,8 @@
 package app.aether.ui.player
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,6 +38,8 @@ internal data class VelocimetroRow(
     val quality: String? = null,
     val time: String,
     val cover: ImageBitmap? = null,
+    /** The song playing now, which the queue marks so the eye finds it again after scrolling. */
+    val playing: Boolean = false,
 )
 
 /**
@@ -75,6 +79,7 @@ internal fun VelocimetroScreen(
                 Modifier
                     .fillMaxWidth()
                     .offset(y = (-14).dp)
+                    .verticalScroll(rememberScrollState())
                     .padding(horizontal = edge),
                 verticalArrangement = Arrangement.spacedBy(gap),
             ) {
@@ -115,7 +120,7 @@ private fun RowOf(row: VelocimetroRow, height: androidx.compose.ui.unit.Dp) {
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(18.dp))
-            .background(palette.white.copy(alpha = 0.045f))
+            .background(palette.white.copy(alpha = if (row.playing) 0.10f else 0.045f))
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -136,6 +141,17 @@ private fun RowOf(row: VelocimetroRow, height: androidx.compose.ui.unit.Dp) {
             }
         }
         Spacer(Modifier.width(12.dp))
+        // The song playing carries the theme's one colour at its edge, and nothing else does.
+        if (row.playing) {
+            Box(
+                Modifier
+                    .width(3.dp)
+                    .height(28.dp)
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(palette.signal),
+            )
+            Spacer(Modifier.width(10.dp))
+        }
         Column(Modifier.weight(1f)) {
             BasicText(row.title, style = Type.Title, color = { palette.white }, maxLines = 1, overflow = TextOverflow.Ellipsis)
             BasicText(row.artist, style = Type.Meta, color = { palette.grey }, maxLines = 1, overflow = TextOverflow.Ellipsis)

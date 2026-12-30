@@ -78,7 +78,7 @@ class VelocimetroShotTest {
 
     private val rows = listOf(
         VelocimetroRow("Post Mortem", "Dillom", "FLAC 16-BIT", "2:45", null),
-        VelocimetroRow("Amigos", "Wos", "FLAC 24-BIT", "4:01", null),
+        VelocimetroRow("Amigos", "Wos", "FLAC 24-BIT", "4:01", null, playing = true),
         VelocimetroRow("Ciudad de la furia", "Soda Stereo", null, "3:32", null),
         VelocimetroRow("De música ligera", "Soda Stereo", "FLAC 16-BIT", "3:31", null),
         VelocimetroRow("Triste", "Babasónicos", null, "3:04", null),
