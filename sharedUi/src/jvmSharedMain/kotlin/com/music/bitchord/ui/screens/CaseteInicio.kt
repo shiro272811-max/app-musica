@@ -114,9 +114,9 @@ fun CaseteInicio(
                 val x = punto.x / e
                 val y = punto.y / e
                 // Las portadas: cada estuche abre lo que muestra.
-                val i1 = indicePortada(x, y, 175f, 604f, 214f, 288f, 258f, estante1.size)
+                val i1 = indicePortada(x, y, 175f, 604f, 214f, 266f, 258f, estante1.size)
                 if (i1 >= 0) { onPortada(i1); return@detectTapGestures }
-                val i3 = indicePortada(x, y, 104f, 1376f, 206f, 182f, 222f, estante3.size)
+                val i3 = indicePortada(x, y, 104f, 1376f, 206f, 148f, 222f, estante3.size)
                 if (i3 >= 0) { onAlbum(i3); return@detectTapGestures }
                 when {
                     y in 180f..270f && x in 880f..1070f -> onBuscar()
@@ -285,7 +285,7 @@ fun CaseteInicio(
                 x0 = 175f,
                 y0 = 604f,
                 ancho = 214f,
-                alto = 288f,
+                alto = 266f,
                 separacion = 44f,
                 e = e,
                 conFranja = true,
@@ -330,7 +330,7 @@ fun CaseteInicio(
                 x0 = 104f,
                 y0 = 1376f,
                 ancho = 206f,
-                alto = 182f,
+                alto = 148f,
                 separacion = 16f,
                 e = e,
                 conFranja = false,
