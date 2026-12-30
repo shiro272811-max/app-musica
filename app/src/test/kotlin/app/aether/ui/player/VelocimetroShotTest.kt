@@ -49,6 +49,10 @@ class VelocimetroShotTest {
     @Test
     fun face() = shoot("velocimetro", 0.18f)
 
+    /** The whole page: the queue's rows above, the dial in front of them. */
+    @Test
+    fun page() = shootPage("velocimetro-pagina", 0.18f)
+
     /** The hand further round, to see the marks it has passed and the ones ahead. */
     @Test
     fun faceFar() = shoot("velocimetro-lejos", 0.62f)
@@ -70,6 +74,49 @@ class VelocimetroShotTest {
         }
         android.graphics.Canvas(bitmap).drawRect(0f, 0f, size.toFloat(), size.toFloat(), paint)
         return bitmap.asImageBitmap()
+    }
+
+    private val rows = listOf(
+        VelocimetroRow("Post Mortem", "Dillom", "FLAC 16-BIT", "2:45", null),
+        VelocimetroRow("Amigos", "Wos", "FLAC 24-BIT", "4:01", null),
+        VelocimetroRow("Ciudad de la furia", "Soda Stereo", null, "3:32", null),
+    )
+
+    private fun shootPage(name: String, progress: Float) {
+        compose.mainClock.autoAdvance = false
+        val art = sleeve()
+        compose.setContent {
+            Box(Modifier.size(411.dp, 914.dp)) {
+                VelocimetroScreen(
+                    rows = rows,
+                    progress = progress,
+                    elapsed = "0:24",
+                    remaining = "-2:45",
+                    art = art,
+                    weights = weights,
+                ) { index ->
+                    keys(index)
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(1_000)
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val folder = File("build/shots").apply { mkdirs() }
+        FileOutputStream(File(folder, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** The seven keys of the band, as the picture has them. */
+    @androidx.compose.runtime.Composable
+    private fun keys(index: Int) {
+        when (index) {
+            0 -> Icon(Glyph.Shuffle, color = { Color.White.copy(alpha = 0.86f) }, size = 19.dp)
+            1 -> Icon(Glyph.Heart, color = { Color.White.copy(alpha = 0.86f) }, size = 20.dp)
+            2 -> BasicText("99", style = Type.Title, color = { Color.White.copy(alpha = 0.86f) })
+            3 -> Icon(Glyph.Play, color = { Color.White }, size = 26.dp)
+            4 -> Icon(Glyph.Queue, color = { Color.White.copy(alpha = 0.86f) }, size = 20.dp)
+            5 -> Icon(Glyph.Repeat, color = { Color.White.copy(alpha = 0.86f) }, size = 19.dp)
+            else -> Icon(Glyph.More, color = { Color.White.copy(alpha = 0.86f) }, size = 20.dp)
+        }
     }
 
     private fun shoot(name: String, progress: Float) {
