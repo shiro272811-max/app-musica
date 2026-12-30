@@ -36,6 +36,8 @@ import app.aether.core.designsystem.theme.Ink
 import app.aether.core.designsystem.theme.Serif
 import app.aether.core.lyrics.LyricsLine
 import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.roundToInt
 
 /**
@@ -75,27 +77,41 @@ internal fun Odometer(
         val rowHeight = 132.dp
         val rowPx = with(density) { rowHeight.toPx() }
         val centre = with(density) { maxHeight.toPx() } / 2f
-        val first = (roll - 2.6f).toInt().coerceAtLeast(0)
-        val last = (roll + 2.6f).toInt().coerceAtMost(lines.lastIndex)
-        for (i in first..last) {
+        // The drum: every line sits on one cylinder, a step of the wheel apart. A step is wide
+        // enough that the line beside the one being sung is still read, and the one beyond it has
+        // already turned its face away. The radius follows from the step, so two lines standing
+        // level would be one row apart, as the flat page has them.
+        val step = 30f
+        val radius = rowPx / sin(Math.toRadians(step.toDouble())).toFloat()
+        val first = (roll - 2.9f).toInt().coerceAtLeast(0)
+        val last = (roll + 2.9f).toInt().coerceAtMost(lines.lastIndex)
+        // Farther lines first, so the line being sung is drawn over the ones turning past it.
+        val order = (first..last).sortedByDescending { abs(it - roll) }
+        for (i in order) {
             val line = lines[i]
             if (line.text.isBlank()) continue
             val distance = i - roll
-            val near = (1f - abs(distance) * 0.38f).coerceIn(0f, 1f)
-            val scale = (1f - abs(distance) * 0.07f).coerceIn(0.74f, 1f)
+            val turned = Math.toRadians((distance * step).toDouble()).toFloat()
+            val face = cos(turned.toDouble()).toFloat()
+            // Past the edge of the drum there is nothing to read.
+            if (face <= 0.08f) continue
+            val near = (1f - abs(distance) * 0.34f).coerceIn(0f, 1f)
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .offset { IntOffset(0, (centre + distance * rowPx - rowPx / 2f).roundToInt()) }
+                    .offset {
+                        IntOffset(
+                            0,
+                            (centre + radius * sin(turned.toDouble()).toFloat() - rowPx / 2f).roundToInt(),
+                        )
+                    }
                     .height(rowHeight)
                     .graphicsLayer {
                         alpha = near
-                        scaleX = scale
-                        scaleY = scale
-                        // The drum's own turn: a line leaving tips away from the reader, the one
-                        // arriving tips back toward it, as a mileometer's half-visible digit does.
-                        rotationX = (-distance * 26f).coerceIn(-72f, 72f)
-                        cameraDistance = 12f * density.density
+                        // The drum seen from in front: a line turning away is shorter on the page,
+                        // and at the edge of the drum it is gone. The turn is drawn flat, not in 3D,
+                        // so the picture of the design is the design.
+                        scaleY = face
                     }
                     .pointerInput(line) { detectTapGestures { onSeek(line.startMs) } },
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -125,16 +141,16 @@ internal fun Odometer(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(180.dp)
+                .height(140.dp)
                 .align(Alignment.TopCenter)
-                .background(Brush.verticalGradient(0f to Ink.Black, 0.55f to Ink.Black.copy(alpha = 0.72f), 1f to Color.Transparent)),
+                .background(Brush.verticalGradient(0f to Ink.Black, 0.6f to Ink.Black.copy(alpha = 0.55f), 1f to Color.Transparent)),
         )
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(180.dp)
+                .height(140.dp)
                 .align(Alignment.BottomCenter)
-                .background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to Ink.Black.copy(alpha = 0.72f), 1f to Ink.Black)),
+                .background(Brush.verticalGradient(0f to Color.Transparent, 0.4f to Ink.Black.copy(alpha = 0.55f), 1f to Ink.Black)),
         )
     }
 }
