@@ -529,8 +529,13 @@ private fun RubyGloss(
             if (reading.romaji.isBlank()) return@mapNotNull null
             val from = reading.start.coerceIn(0, text.length - 1)
             val until = (reading.end - 1).coerceIn(from, text.length - 1)
-            val box = lineLayout.getBoundingBox(from, until + 1)
-            Triple(box.center.x, box.width, reading.romaji)
+            // From the first character's box to the last one's, while the word stays on one line.
+            val first = lineLayout.getBoundingBox(from)
+            val last = lineLayout.getBoundingBox(until)
+            val onOneLine = kotlin.math.abs(first.top - last.top) < 1f
+            val left = first.left
+            val right = if (onOneLine && last.right > first.right) last.right else first.right
+            Triple((left + right) / 2f, right - left, reading.romaji)
         }
         if (wanted.isEmpty()) return@Canvas
         val gap = 3.dp.toPx()
