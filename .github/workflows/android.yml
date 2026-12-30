@@ -39,7 +39,7 @@ jobs:
           chmod +x gradlew
           ./gradlew :app:assembleRelease --stacktrace 2>&1 | tee /tmp/build.log
           mkdir -p dist
-          cp app/build/outputs/apk/release/*.apk dist/ 2>/dev/null || true
+          find . -name "*.apk" -path "*release*" -not -path "*/intermediates/*" -exec cp {} dist/ \;
           ls -l dist
       - name: Guardar el registro si falla
         if: always()
