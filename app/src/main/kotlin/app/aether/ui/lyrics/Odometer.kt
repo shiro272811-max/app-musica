@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableLongState
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
@@ -24,21 +25,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.runtime.withFrameNanos
 import app.aether.core.designsystem.theme.Ink
 import app.aether.core.designsystem.theme.Serif
 import app.aether.core.lyrics.LyricsLine
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.roundToInt
 
 /**
  * The song as a wheel: the line being sung stands in the middle of the page and the rest roll past
@@ -74,8 +76,29 @@ internal fun Odometer(
 
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
         val density = LocalDensity.current
-        val rowHeight = 132.dp
-        val rowPx = with(density) { rowHeight.toPx() }
+        val measurer = rememberTextMeasurer()
+        val textWidth = with(density) { (maxWidth - 48.dp).roundToPx() }
+        val lowest = with(density) { 132.dp.toPx() }
+        val first = (roll - 2.9f).toInt().coerceAtLeast(0)
+        val last = (roll + 2.9f).toInt().coerceAtMost(lines.lastIndex)
+        // A drum has one height for every line on it, so the tallest line in view sets it: a line
+        // that wraps onto three rows gets its room instead of being cut. Measured once per song,
+        // not once per frame.
+        val measuredFrom = (sung - 2).coerceAtLeast(0)
+        val measuredTo = (sung + 3).coerceAtMost(lines.lastIndex)
+        val rowPx = remember(lines, glosses, textWidth, lowest, sung) {
+            (measuredFrom..measuredTo).maxOfOrNull { i ->
+                val lead = measurer.measure(AnnotatedString(lines[i].text), OdoLead, constraints = Constraints(maxWidth = textWidth))
+                val reading = glosses.getOrNull(i)?.takeIf { it.isNotBlank() }
+                val gloss = if (reading != null) {
+                    measurer.measure(AnnotatedString(reading), OdoGloss, constraints = Constraints(maxWidth = textWidth))
+                } else {
+                    null
+                }
+                (lead.size.height + (gloss?.size?.height ?: 0)).toFloat()
+            }?.coerceAtLeast(lowest) ?: lowest
+        }
+        val rowHeight = with(density) { rowPx.toDp() }
         val centre = with(density) { maxHeight.toPx() } / 2f
         // The drum: every line sits on one cylinder, a step of the wheel apart. A step is wide
         // enough that the line beside the one being sung is still read, and the one beyond it has
@@ -83,8 +106,6 @@ internal fun Odometer(
         // level would be one row apart, as the flat page has them.
         val step = 30f
         val radius = rowPx / sin(Math.toRadians(step.toDouble())).toFloat()
-        val first = (roll - 2.9f).toInt().coerceAtLeast(0)
-        val last = (roll + 2.9f).toInt().coerceAtMost(lines.lastIndex)
         // Farther lines first, so the line being sung is drawn over the ones turning past it.
         val order = (first..last).sortedByDescending { abs(it - roll) }
         for (i in order) {
@@ -96,7 +117,7 @@ internal fun Odometer(
             // Past the edge of the drum there is nothing to read.
             if (face <= 0.08f) continue
             val near = (1f - abs(distance) * 0.34f).coerceIn(0f, 1f)
-            Column(
+            Box(
                 Modifier
                     .fillMaxWidth()
                     .offset {
@@ -114,17 +135,15 @@ internal fun Odometer(
                         scaleY = face
                     }
                     .pointerInput(line) { detectTapGestures { onSeek(line.startMs) } },
-                horizontalAlignment = Alignment.CenterHorizontally,
+                contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     BasicText(
                         line.text,
                         style = OdoLead,
                         color = { Ink.White },
                         modifier = Modifier.padding(horizontal = 24.dp),
                     )
-                }
-                Box(Modifier.weight(0.55f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     glosses.getOrNull(i)?.takeIf { it.isNotBlank() }?.let { reading ->
                         BasicText(
                             reading,
@@ -170,4 +189,4 @@ private fun rememberOdometerClock(positionNow: () -> Long, playing: Boolean): Mu
 }
 
 private val OdoLead = TextStyle(fontFamily = Serif, fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, lineHeight = 38.sp, textAlign = TextAlign.Center)
-private val OdoGloss = TextStyle(fontFamily = Serif, fontStyle = FontStyle.Italic, fontWeight = FontWeight.W500, fontSize = 21.sp, lineHeight = 26.sp, textAlign = TextAlign.Center)
+private val OdoGloss = TextStyle(fontFamily = Serif, fontStyle = FontStyle.Italic, fontWeight = FontWeight.Medium, fontSize = 21.sp, lineHeight = 26.sp, textAlign = TextAlign.Center)

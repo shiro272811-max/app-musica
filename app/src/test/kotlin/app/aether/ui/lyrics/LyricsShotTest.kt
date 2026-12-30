@@ -63,6 +63,10 @@ class LyricsShotTest {
     @Test
     fun odometer() = shootOdometer("letras-rodillo", short)
 
+    /** The same wheel with a line long enough to wrap, to see it given its room instead of cut. */
+    @Test
+    fun odometerLongLine() = shootOdometer("letras-rodillo-larga", long)
+
     /** The wheel with [lines], the second one being sung, written to build/shots. */
     private fun shootOdometer(name: String, lines: List<LyricsLine>) {
         val glosses = Romaniser.lines(lines)
