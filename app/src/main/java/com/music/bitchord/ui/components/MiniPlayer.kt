@@ -385,28 +385,6 @@ fun MiniPlayer(
     // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
     // directly below it, so the two shapes are the same family.
     val shape = RoundedCornerShape(percent = 50)
-    // La pildora se viste con el tema puesto: deja de ser la barra de siempre y
-    // pasa a ser del mismo material que la pantalla que tiene debajo.
-    val temaActivo by com.music.bitchord.ui.player.PlayerSettings.temaActivo.collectAsStateWithLifecycle()
-    val esquemaBase = MaterialTheme.colorScheme
-    val esquema = when (temaActivo) {
-        "casete" -> esquemaBase.copy(
-            surface = Color(0xFFF2EADA),
-            surfaceVariant = Color(0xFFE2D6BA),
-            onSurface = Color(0xFF2E1A00),
-            onBackground = Color(0xFF2E1A00),
-            onSurfaceVariant = Color(0xFF6B5636),
-        )
-        "cuadrante" -> esquemaBase.copy(
-            surface = Color(0xFF0C0B0E),
-            surfaceVariant = Color(0xFF1B191E),
-            onSurface = Color(0xFFF2F0F3),
-            onBackground = Color(0xFFF2F0F3),
-            onSurfaceVariant = Color(0xFF9A959C),
-        )
-        else -> esquemaBase
-    }
-    MaterialTheme(colorScheme = esquema) {
     Box(
         modifier = modifier
             .padding(horizontal = BAR_GUTTER)
@@ -545,7 +523,6 @@ fun MiniPlayer(
             }
         }
     }
-}
 }
 
 @Composable
