@@ -1,6 +1,7 @@
 // Ported from Mochy Music (app/src/main/kotlin/com/mochyy/mochymusic/lyrics/LyricsUtils.kt), GPL-3.0.
 package app.aether.core.lyrics
 
+import com.atilika.kuromoji.ipadic.Token
 import com.atilika.kuromoji.ipadic.Tokenizer
 
 /**
@@ -80,16 +81,67 @@ object Japanese {
         synchronized(lock) { built = null }
     }
 
-    /** The line's words as they are read, in order, each with the characters it covers. */
+    /**
+     * The line's words as they are read, in order, each with the characters it covers. A particle is
+     * read as it is said (は is wa, へ is e), and what a conjugation adds to a word is read with that
+     * word: 探し + て is sagashite, 見上げ + た is miageta, 歩い + てる is aruiteru.
+     */
     fun readings(text: String): List<Reading> {
         if (text.none { Scripts.kana(it) || Scripts.han(it) }) return emptyList()
         val tokens = runCatching { tokenizer.tokenize(text) }.getOrNull() ?: return emptyList()
-        return tokens.mapIndexed { index, token ->
-            val reading = readingOf(token.surface, token.reading)
-            val next = tokens.getOrNull(index + 1)?.let { readingOf(it.surface, it.reading) }
-            Reading(token.position, token.position + token.surface.length, katakanaToRomaji(reading, next))
+        val out = ArrayList<Reading>(tokens.size)
+        var i = 0
+        while (i < tokens.size) {
+            val token = tokens[i]
+            val start = token.position
+            var end = start + token.surface.length
+            var romaji = romajiOf(tokens, i)
+            if (token.partOfSpeechLevel1 == PARTICLE) {
+                when (token.surface) {
+                    "は" -> romaji = "wa"
+                    "へ" -> romaji = "e"
+                }
+            }
+            val word = isWord(token)
+            var j = i + 1
+            while (j < tokens.size && joins(tokens[j], word)) {
+                end = tokens[j].position + tokens[j].surface.length
+                romaji += romajiOf(tokens, j)
+                j++
+            }
+            out += Reading(start, end, romaji)
+            i = j
         }
+        return out
     }
+
+    /** A token's reading in Latin letters, with the next token's reading for a small tsu that ends it. */
+    private fun romajiOf(tokens: List<Token>, index: Int): String {
+        val token = tokens[index]
+        val next = tokens.getOrNull(index + 1)?.let { readingOf(it.surface, it.reading) }
+        return katakanaToRomaji(readingOf(token.surface, token.reading), next)
+    }
+
+    /** Whether a word stands on its own, so that the endings after it are read with it. */
+    private fun isWord(token: Token): Boolean {
+        val first = token.partOfSpeechLevel1
+        val second = token.partOfSpeechLevel2
+        return (first == VERB || first == ADJECTIVE || first == AUXILIARY) && (second == INDEPENDENT || first == AUXILIARY)
+    }
+
+    /** Whether [token] is an ending that is read as part of the word before it. */
+    private fun joins(token: Token, word: Boolean): Boolean = when {
+        token.partOfSpeechLevel1 == PARTICLE && token.partOfSpeechLevel2 == "接続助詞" -> word
+        token.partOfSpeechLevel1 == AUXILIARY -> word
+        token.partOfSpeechLevel1 == VERB && token.partOfSpeechLevel2 == "非自立" -> word
+        else -> false
+    }
+
+    private const val PARTICLE = "助詞"
+    private const val VERB = "動詞"
+    private const val ADJECTIVE = "形容詞"
+    private const val AUXILIARY = "助動詞"
+    private const val INDEPENDENT = "自立"
 
     /** The line in Latin letters, a space between words; null when there is nothing to read. */
     fun romanise(text: String): String? {
