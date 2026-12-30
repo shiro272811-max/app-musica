@@ -58,7 +58,7 @@ jobs:
         if: always()
         run: |
           set +e
-          ./gradlew :app:testDebugUnitTest --tests "*LyricsShotTest*" --console=plain 2>&1 | tee /tmp/render.log
+          ./gradlew :app:testDebugUnitTest --tests "*ShotTest*" --console=plain 2>&1 | tee /tmp/render.log
           echo "render terminado"
           exit 0
 

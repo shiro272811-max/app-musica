@@ -1,0 +1,58 @@
+package app.aether.ui.player
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.dp
+import app.aether.core.designsystem.theme.Ink
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.io.FileOutputStream
+
+/**
+ * The speedometer face drawn off the phone, at a phone's size, so the arc, the marks and the hand
+ * can be looked at against the picture Shiro sent before anything is built into the player.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "w411dp-h914dp-xxhdpi", application = android.app.Application::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class VelocimetroShotTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    @Test
+    fun face() = shoot("velocimetro", 0.18f)
+
+    /** The hand a quarter of the way round, to see the marks it has passed and the ones ahead. */
+    @Test
+    fun faceFar() = shoot("velocimetro-lejos", 0.62f)
+
+    private fun shoot(name: String, progress: Float) {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            Box(Modifier.size(411.dp, 914.dp).background(Ink.Black)) {
+                VelocimetroFace(
+                    progress = progress,
+                    elapsed = "0:24",
+                    remaining = "-2:45",
+                )
+            }
+        }
+        compose.mainClock.advanceTimeBy(1_000)
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val folder = File("build/shots").apply { mkdirs() }
+        FileOutputStream(File(folder, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}
