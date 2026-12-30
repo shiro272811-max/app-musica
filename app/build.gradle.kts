@@ -70,6 +70,13 @@ android {
         compose = true
         resValues = true
     }
+    testOptions {
+        unitTests {
+            // The lyrics page is drawn off the phone in a unit test: it needs the app's own resources
+            // (its typefaces) and real pixels, so the render is the screen and not a stand-in for it.
+            isIncludeAndroidResources = true
+        }
+    }
     packaging {
         resources {
             // Kuromoji's two jars (core and the ipadic dictionary) each bring these; only one may be
@@ -140,4 +147,9 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

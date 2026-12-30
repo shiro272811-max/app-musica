@@ -54,6 +54,32 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Render de la pantalla de letras
+        if: always()
+        run: |
+          set +e
+          ./gradlew :app:testDebugUnitTest --tests "*LyricsShotTest*" --console=plain 2>&1 | tee /tmp/render.log
+          echo "render terminado"
+          exit 0
+
+      - name: Publicar el render en la rama shots
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/shots && mkdir -p /tmp/shots
+          cp app/build/shots/*.png /tmp/shots/ 2>/dev/null || true
+          cp /tmp/render.log /tmp/shots/render.log.txt 2>/dev/null || true
+          cd /tmp/shots
+          ls -l
+          [ -f letras-japones.png ] || exit 0
+          git init -q .
+          git checkout -q -b shots
+          git add .
+          git -c user.name="ci" -c user.email="ci@ci" commit -qm "render de la pantalla de letras"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" shots
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Publicar
         uses: softprops/action-gh-release@v2
         with:
