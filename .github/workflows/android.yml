@@ -27,7 +27,7 @@ jobs:
           if [ -z "${KEYSTORE_BASE64}" ]; then
             echo "::error::Falta KEYSTORE_BASE64"; exit 1
           fi
-          printf '%s' "${KEYSTORE_BASE64}" | base64 -d > release.jks
+          printf '%s' "${KEYSTORE_BASE64}" | base64 -d > app/release.jks
           {
             echo "storeFile=release.jks"
             echo "storePassword=${KEYSTORE_PASSWORD}"
@@ -61,4 +61,4 @@ jobs:
           name: Síncopa (AETHER) build ${{ github.run_number }}
           body: "APK firmado de Síncopa sobre la base AETHER."
           files: dist/*.apk
-          fail_on_unmatched_files: false
+          fail_on_unmatched_files: true
