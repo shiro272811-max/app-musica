@@ -65,8 +65,10 @@ internal fun Odometer(
     val from = lines[sung].startMs
     val until = lines.getOrNull(sung + 1)?.startMs
     val through = if (until != null && until > from) ((now - from).toFloat() / (until - from)).coerceIn(0f, 1f) else 0f
-    // Eased at both ends: a line rests a moment, turns, and rests again.
-    val roll = sung + through * through * (3f - 2f * through)
+    // A line stands in the middle while it is sung, and only turns near its end: the wheel moves
+    // in the last fifth of the line, eased at both ends, so the song is read, not spun.
+    val turn = ((through - 0.8f) / 0.2f).coerceIn(0f, 1f)
+    val roll = sung + turn * turn * (3f - 2f * turn)
 
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
         val density = LocalDensity.current
