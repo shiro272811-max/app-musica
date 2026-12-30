@@ -75,6 +75,7 @@ import app.aether.core.designsystem.theme.Ink
 import app.aether.core.designsystem.theme.Sans
 import app.aether.core.designsystem.theme.Serif
 import app.aether.core.designsystem.theme.Type
+import app.aether.core.lyrics.Japanese
 import app.aether.core.lyrics.LyricsLine
 import app.aether.core.lyrics.WordTiming
 import app.aether.core.model.Track
@@ -137,7 +138,7 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
     }
     // Where each word of each line sits and how it is read, for the sky's stars: worked out with the
     // lines' letters, off the main thread, so no dictionary is ever read while a frame is being drawn.
-    val alignedState = remember(timedLines) { androidx.compose.runtime.mutableStateOf<List<List<Romaniser.Reading>>>(emptyList()) }
+    val alignedState = remember(timedLines) { androidx.compose.runtime.mutableStateOf<List<List<Japanese.Reading>>>(emptyList()) }
     LaunchedEffect(timedLines) {
         alignedState.value = timedLines?.let { lines -> withContext(Dispatchers.Default) { Romaniser.aligned(lines) } }.orEmpty()
     }
@@ -255,7 +256,7 @@ private class Figure(val centre: Offset, val stars: List<Star>, val start: Long,
  * starts, in Latin letters, worked out off the main thread before the sky is charted.
  * Deterministic: the same song always makes the same sky.
  */
-private fun chart(lines: List<LyricsLine>, w: Float, h: Float, readings: List<List<Romaniser.Reading>>?): List<Figure> {
+private fun chart(lines: List<LyricsLine>, w: Float, h: Float, readings: List<List<Japanese.Reading>>?): List<Figure> {
     val figures = ArrayList<Figure>()
     var centre = Offset.Zero
     var heading = 0f
@@ -352,7 +353,7 @@ private fun DrawScope.stamp(image: ImageBitmap, at: Offset, extent: Float, alpha
 private fun FluidSpring.progress(ms: Long): Float = if (ms <= 0) 0f else (1f + solve(-1f, 0f, ms / 1000f).first)
 
 @Composable
-private fun Constellations(lines: List<LyricsLine>, readings: List<List<Romaniser.Reading>>?, position: State<Long>, playing: Boolean, modifier: Modifier) {
+private fun Constellations(lines: List<LyricsLine>, readings: List<List<Japanese.Reading>>?, position: State<Long>, playing: Boolean, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
     val reduce = LocalReduceMotion.current
     BoxWithConstraints(modifier) {

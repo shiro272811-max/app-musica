@@ -27,9 +27,6 @@ object Romaniser {
     private val kana by lazy { runCatching { Transliterator.getInstance("Hiragana-Latin; Katakana-Latin") }.getOrNull() }
     private val any by lazy { runCatching { Transliterator.getInstance("Any-Latin") }.getOrNull() }
 
-    /** A word of a line in Latin letters, and the characters of the line it covers. */
-    data class Reading(val start: Int, val end: Int, val romaji: String)
-
     /** Whether [text] has letters in a script other than Latin. */
     fun needs(text: String): Boolean = text.any { c -> c.isLetter() && !latin(c) }
 
@@ -41,7 +38,7 @@ object Romaniser {
      * is read, for a screen that gives each word or each character its own reading. Empty for a line
      * that isn't Japanese.
      */
-    fun aligned(lines: List<LyricsLine>): List<List<Reading>> = lines.map { Japanese.readings(it.text) }
+    fun aligned(lines: List<LyricsLine>): List<List<Japanese.Reading>> = lines.map { Japanese.readings(it.text) }
 
     /**
      * [text] in Latin letters, or null when nothing in it needs it. [japanese] says the song is
