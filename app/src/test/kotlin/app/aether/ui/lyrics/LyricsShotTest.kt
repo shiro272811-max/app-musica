@@ -59,6 +59,31 @@ class LyricsShotTest {
     @Test
     fun longLine() = shoot("letras-japones-larga", long)
 
+    /** The same lines on the wheel, with the line being sung in the middle. */
+    @Test
+    fun odometer() = shootOdometer("letras-rodillo", short)
+
+    /** The wheel with [lines], the second one being sung, written to build/shots. */
+    private fun shootOdometer(name: String, lines: List<LyricsLine>) {
+        val glosses = Romaniser.lines(lines)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            Box(Modifier.size(411.dp, 914.dp).background(Ink.Black)) {
+                Odometer(
+                    lines,
+                    glosses,
+                    positionNow = { 6_000L },
+                    playing = true,
+                    onSeek = {},
+                )
+            }
+        }
+        compose.mainClock.advanceTimeBy(2_500)
+        val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
+        val folder = File("build/shots").apply { mkdirs() }
+        FileOutputStream(File(folder, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
     /** The page with [lines], the second one being sung, written to build/shots. */
     private fun shoot(name: String, lines: List<LyricsLine>) {
         val glosses = Romaniser.lines(lines)

@@ -128,6 +128,7 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
     val latinFirst by container.settings.latinFirst.collectAsStateWithLifecycle()
     val asLine = style == 1
     val asVerse = style == 2
+    val asOdometer = style == 3
     val positionNow = remember(container) { { container.playback.positionNow() } }
     // Each line in Latin letters, worked out on the phone, off the main thread; null where a line needs none.
     val timedLines = (words as? Words.Timed)?.lines
@@ -174,6 +175,14 @@ fun LyricsStage(track: Track, pane: DragState, following: androidx.compose.runti
                     Box(Modifier.fillMaxWidth().height(170.dp).align(Alignment.TopCenter).background(Brush.verticalGradient(0.45f to Ink.Black, 1f to Color.Transparent)))
                     Box(Modifier.fillMaxWidth().height(150.dp).align(Alignment.BottomCenter).background(Brush.verticalGradient(0f to Color.Transparent, 0.6f to Ink.Black)))
                 }
+                asOdometer -> Odometer(
+                    words.lines,
+                    if (shownGlosses.isEmpty()) emptyList() else shownGlosses,
+                    positionNow,
+                    playback.isPlaying,
+                    onSeek = { container.playback.seekTo(it) },
+                    modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBarsIgnoringVisibility).padding(top = 44.dp),
+                )
                 else -> Constellations(words.lines, if (shownGlosses.isEmpty()) null else aligned, position, playback.isPlaying, Modifier.fillMaxSize())
             }
             is Words.Untimed -> {
