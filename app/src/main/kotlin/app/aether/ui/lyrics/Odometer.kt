@@ -95,7 +95,7 @@ internal fun Odometer(
                         // The drum's own turn: a line leaving tips away from the reader, the one
                         // arriving tips back toward it, as a mileometer's half-visible digit does.
                         rotationX = (-distance * 26f).coerceIn(-72f, 72f)
-                        cameraDistance = 12f * density
+                        cameraDistance = 12f * density.density
                     }
                     .pointerInput(line) { detectTapGestures { onSeek(line.startMs) } },
                 horizontalAlignment = Alignment.CenterHorizontally,
