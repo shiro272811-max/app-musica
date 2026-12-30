@@ -9,10 +9,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
@@ -20,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import app.aether.core.designsystem.art.AmbientColors
 import app.aether.core.designsystem.theme.LocalSincopaTheme
 import app.aether.core.designsystem.theme.Type
 import kotlin.math.PI
@@ -49,9 +54,14 @@ internal fun VelocimetroFace(
     startDeg: Float = 200f,
     endDeg: Float = 340f,
     thickness: Dp = 64.dp,
+    art: ImageBitmap? = null,
     cell: @Composable (index: Int) -> Unit = {},
 ) {
     val palette = LocalSincopaTheme.current.palette
+    // The light inside the dial is the cover's own, as the app lights the rest of the player: the
+    // four colours it draws out of the sleeve, already kept off mud and off glare. A cover with no
+    // colour in it gives none, and the dial simply stays black.
+    val lights = remember(art) { art?.let { AmbientColors.of(it) }.orEmpty() }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val density = LocalDensity.current
         val band = with(density) { thickness.toPx() }
@@ -78,6 +88,36 @@ internal fun VelocimetroFace(
         val angleAt = { fraction: Float -> startDeg + fraction * sweep }
 
         Canvas(Modifier.fillMaxSize()) {
+            // The light inside the dial, from the cover: warm where the sleeve is warm, and only in
+            // the half above the heart, so it never creeps into the song's time.
+            if (lights.isNotEmpty()) {
+                clipRect(bottom = heart.y) {
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                lights[0].copy(alpha = 0.22f),
+                                lights[0].copy(alpha = 0.10f),
+                                Color.Transparent,
+                            ),
+                            center = Offset(heart.x, heart.y - inner * 0.30f),
+                            radius = inner * 1.15f,
+                        ),
+                        radius = inner,
+                        center = heart,
+                    )
+                    if (lights.size > 1) {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(lights[1].copy(alpha = 0.12f), Color.Transparent),
+                                center = Offset(heart.x - inner * 0.45f, heart.y - inner * 0.45f),
+                                radius = inner * 0.95f,
+                            ),
+                            radius = inner,
+                            center = heart,
+                        )
+                    }
+                }
+            }
             // The band the controls sit on: a dark strip with an edge at both sides.
             drawArc(
                 color = palette.white.copy(alpha = 0.035f),
