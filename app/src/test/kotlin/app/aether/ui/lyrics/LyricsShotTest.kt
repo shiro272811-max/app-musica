@@ -67,8 +67,16 @@ class LyricsShotTest {
     @Test
     fun odometerLongLine() = shootOdometer("letras-rodillo-larga", long)
 
+    /**
+     * The wheel caught in the middle of a turn: the second line is nine tenths sung, so the drum is
+     * between the second line and the third. This is the moment that decides whether the change of
+     * line reads as a turn or as a jump.
+     */
+    @Test
+    fun odometerTurning() = shootOdometer("letras-rodillo-girando", short, at = 7_600L)
+
     /** The wheel with [lines], the second one being sung, written to build/shots. */
-    private fun shootOdometer(name: String, lines: List<LyricsLine>) {
+    private fun shootOdometer(name: String, lines: List<LyricsLine>, at: Long = 6_000L) {
         val glosses = Romaniser.lines(lines)
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -76,7 +84,7 @@ class LyricsShotTest {
                 Odometer(
                     lines,
                     glosses,
-                    positionNow = { 6_000L },
+                    positionNow = { at },
                     playing = true,
                     onSeek = {},
                 )
