@@ -35,7 +35,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.aether.core.designsystem.theme.Ink
+import app.aether.core.designsystem.theme.LocalSincopaTheme
 import app.aether.core.designsystem.theme.Serif
 import app.aether.core.lyrics.LyricsLine
 import kotlin.math.abs
@@ -75,6 +75,8 @@ internal fun Odometer(
     val turn = ((through - 0.8f) / 0.2f).coerceIn(0f, 1f)
     val roll = sung + turn * turn * (3f - 2f * turn)
 
+    // The room the wheel turns in: its colours come from the theme, not from this file.
+    val palette = LocalSincopaTheme.current.palette
     BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
         val density = LocalDensity.current
         val measurer = rememberTextMeasurer()
@@ -142,14 +144,14 @@ internal fun Odometer(
                     BasicText(
                         line.text,
                         style = OdoLead,
-                        color = { Ink.White },
+                        color = { palette.white },
                         modifier = Modifier.padding(horizontal = 24.dp),
                     )
                     glosses.getOrNull(i)?.takeIf { it.isNotBlank() }?.let { reading ->
                         BasicText(
                             reading,
                             style = OdoGloss,
-                            color = { Ink.White.copy(alpha = 0.82f) },
+                            color = { palette.white.copy(alpha = 0.82f) },
                             modifier = Modifier.padding(horizontal = 24.dp),
                         )
                     }
@@ -163,14 +165,14 @@ internal fun Odometer(
                 .fillMaxWidth()
                 .height(140.dp)
                 .align(Alignment.TopCenter)
-                .background(Brush.verticalGradient(0f to Ink.Black, 0.6f to Ink.Black.copy(alpha = 0.55f), 1f to Color.Transparent)),
+                .background(Brush.verticalGradient(0f to palette.black, 0.6f to palette.black.copy(alpha = 0.55f), 1f to Color.Transparent)),
         )
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(140.dp)
                 .align(Alignment.BottomCenter)
-                .background(Brush.verticalGradient(0f to Color.Transparent, 0.4f to Ink.Black.copy(alpha = 0.55f), 1f to Ink.Black)),
+                .background(Brush.verticalGradient(0f to Color.Transparent, 0.4f to palette.black.copy(alpha = 0.55f), 1f to palette.black)),
         )
     }
 }

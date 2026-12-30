@@ -44,7 +44,9 @@ import app.aether.core.designsystem.component.Haptics
 import app.aether.core.designsystem.component.LocalHaptics
 import app.aether.core.designsystem.component.Txt
 import app.aether.core.designsystem.glass.LocalReduceMotion
+import app.aether.core.designsystem.theme.Compas
 import app.aether.core.designsystem.theme.Ink
+import app.aether.core.designsystem.theme.LocalSincopaTheme
 import app.aether.core.designsystem.theme.Motion
 import app.aether.ui.common.LocalContainer
 import app.aether.ui.onboarding.MastheadStyle
@@ -190,6 +192,8 @@ fun AetherRoot(container: Container, playBoot: Boolean, systemReducesMotion: Boo
         LocalReduceMotion provides reduce,
         LocalGlassQuality provides if (simpleGlass) GlassQuality.Simple else GlassQuality.Liquid,
         LocalArrival provides arrival,
+        // The theme the app wears. Compás for now, until the settings can change it.
+        LocalSincopaTheme provides Compas,
     ) {
         // No black of its own: the window is already black (the theme), and a second coat was a whole
         // screen painted again on every frame for nothing.
