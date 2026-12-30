@@ -72,15 +72,15 @@ private enum class ZonaCuadrante { PLAY, ANTERIOR, SIGUIENTE, COLA, LETRA, SALID
 private data class BlancoCuadrante(val zona: ZonaCuadrante, val x: Float, val y: Float, val r: Float)
 
 private val BLANCOS_CUADRANTE = listOf(
-    BlancoCuadrante(ZonaCuadrante.FAVORITO, 150f, 1886f, 62f),
-    BlancoCuadrante(ZonaCuadrante.ALEATORIO, 150f, 2000f, 62f),
-    BlancoCuadrante(ZonaCuadrante.MENU, 950f, 1747f, 62f),
-    BlancoCuadrante(ZonaCuadrante.ANTERIOR, 300f, 2250f, 70f),
-    BlancoCuadrante(ZonaCuadrante.SIGUIENTE, 780f, 2250f, 70f),
-    BlancoCuadrante(ZonaCuadrante.COLA, 372f, 1747f, 70f),
-    BlancoCuadrante(ZonaCuadrante.PLAY, 540f, 1747f, 90f),
-    BlancoCuadrante(ZonaCuadrante.LETRA, 700f, 1747f, 70f),
-    BlancoCuadrante(ZonaCuadrante.SALIDA, 840f, 1747f, 70f),
+    BlancoCuadrante(ZonaCuadrante.FAVORITO, 250f, 1847f, 62f),
+    BlancoCuadrante(ZonaCuadrante.COLA, 397f, 1847f, 56f),
+    BlancoCuadrante(ZonaCuadrante.PLAY, 537f, 1847f, 74f),
+    BlancoCuadrante(ZonaCuadrante.LETRA, 722f, 1847f, 62f),
+    BlancoCuadrante(ZonaCuadrante.ALEATORIO, 840f, 1847f, 60f),
+    BlancoCuadrante(ZonaCuadrante.MENU, 957f, 1847f, 56f),
+    BlancoCuadrante(ZonaCuadrante.ANTERIOR, 312f, 2210f, 62f),
+    BlancoCuadrante(ZonaCuadrante.SIGUIENTE, 762f, 2210f, 62f),
+    BlancoCuadrante(ZonaCuadrante.SALIDA, 84f, 240f, 62f),
 )
 
 @Composable
@@ -146,7 +146,7 @@ fun CuadranteDeck(
                 val y = cambio.position.y / escala
                 var ang = (atan2(y - ARCO_CY, x - ARCO_CX) * 180f / PI.toFloat() + 360f) % 360f
                 if (ang < 180f) ang += 360f
-                val t = ((ang - ARCO_INICIO) / (ARCO_FIN - ARCO_INICIO)).coerceIn(0f, 1f)
+                val t = ((ang - 180f) / 180f).coerceIn(0f, 1f)
                 onVolumen(t)
             }
         },
@@ -242,90 +242,85 @@ fun CuadranteDeck(
             texto(medidor, artista, px(540f), abajo + px(210f), 28f * escala, TEXTO_SUAVE, centrado = true)
             texto(medidor, formato, px(540f), abajo + px(286f), 20f * escala, TEXTO_TENUE, centrado = true, espaciado = 2f)
 
-            // 5) El arco: escala de marcas de un velocimetro abierto.
-            val paso = (ARCO_FIN - ARCO_INICIO) / 72f
-            for (i in 0..72) {
-                val a = (ARCO_INICIO + paso * i) * PI.toFloat() / 180f
-                val larga = i % 12 == 0
-                val r2 = ARCO_R - if (larga) px(52f) else px(30f)
+            // 5) El cuadrante: el anillo de marcas. El centro cae fuera de la
+            // pantalla, como en la lamina que el aprobo, y solo se ve el arco
+            // de arriba con las marcas largas cada cinco cortas.
+            val avance = progreso.coerceIn(0f, 1f)
+            for (i in 0..60) {
+                val ang = 180f + i * 3f
+                val a = ang * PI.toFloat() / 180f
+                val larga = i % 5 == 0
+                val r1 = px(ARCO_R)
+                val r2 = px(ARCO_R - if (larga) 104f else 56f)
                 drawLine(
-                    color = if (larga) Color(0xFF9E9AA0) else Color(0xFF68646A),
-                    start = Offset(px(ARCO_CX) + px(ARCO_R) * cos(a), px(ARCO_CY) + px(ARCO_R) * sin(a)),
+                    color = if (larga) Color(0xFFE8E5EA) else Color(0xFF8A868C),
+                    start = Offset(px(ARCO_CX) + r1 * cos(a), px(ARCO_CY) + r1 * sin(a)),
                     end = Offset(px(ARCO_CX) + r2 * cos(a), px(ARCO_CY) + r2 * sin(a)),
                     strokeWidth = if (larga) px(5f) else px(3f),
                 )
             }
-
-            // 6) El progreso: la linea roja nace en el extremo izquierdo, corre
-            // PEGADA a la circunferencia de las marcas y termina en un punto.
-            val avance = progreso.coerceIn(0f, 1f)
-            val desde = ARCO_FIN - 3f
-            val hasta = desde - (desde - ARCO_INICIO) * avance
-            val rRojo = px(ARCO_R - 14f)
-            val puntos = 24
-            val camino = Path()
-            for (i in 0..puntos) {
-                val a = (desde - (desde - hasta) * i / puntos) * PI.toFloat() / 180f
-                val x = px(ARCO_CX) + rRojo * cos(a)
-                val y = px(ARCO_CY) + rRojo * sin(a)
-                if (i == 0) camino.moveTo(x, y) else camino.lineTo(x, y)
-            }
-            drawPath(camino, ACENTO, style = Stroke(width = px(5f)))
-            if (avance > 0f) {
-                val aFin = hasta * PI.toFloat() / 180f
-                drawCircle(
-                    color = ACENTO,
-                    radius = px(8f),
-                    center = Offset(px(ARCO_CX) + rRojo * cos(aFin), px(ARCO_CY) + rRojo * sin(aFin)),
+            // Las agujas finas que separan los tramos y suben hasta la fila de
+            // teclas, para que la fila se lea como parte del cuadrante.
+            for (i in 0..12) {
+                val a = (180f + i * 15f) * PI.toFloat() / 180f
+                drawLine(
+                    color = Color(0xFF3A363C),
+                    start = Offset(px(ARCO_CX) + px(ARCO_R - 104f) * cos(a), px(ARCO_CY) + px(ARCO_R - 104f) * sin(a)),
+                    end = Offset(px(ARCO_CX) + px(ARCO_R + 78f) * cos(a), px(ARCO_CY) + px(ARCO_R + 78f) * sin(a)),
+                    strokeWidth = px(2f),
                 )
             }
 
-            // 7) Los controles, dentro del arco.
-            // Corazon y aleatorio: por ahora no se dibujan, porque todavia no
-            // tienen funcion en este tema. Una tecla sin funcion no se dibuja.
-            // Capsula con el contador de la cola, el play y el ecualizador.
-            drawRoundRect(
-                color = Color.Transparent,
-                topLeft = Offset(px(372f - 130f), px(1520f - 48f)),
-                size = Size(px(300f), px(96f)),
-                cornerRadius = CornerRadius(px(48f), px(48f)),
-                style = Stroke(width = px(3f)),
-                blendMode = androidx.compose.ui.graphics.BlendMode.SrcOver,
-            )
-            texto(medidor, "99", px(372f - 90f), px(1747f - 22f), 30f * escala, TEXTO)
-            play(px(540f), px(1747f), escala, playing)
-            ecualizador(px(700f - 40f), px(1747f), escala)
-            cast(px(840f), px(1747f), escala)
-
-            // 8) Los tiempos, dentro del arco, centrados.
-            texto(medidor, transcurrido, px(540f), px(2146f), 42f * escala, TEXTO, centrado = true, negrita = true)
-            texto(medidor, restante, px(540f), px(2206f), 30f * escala, TEXTO_SUAVE, centrado = true)
-            puntosSuspensivos(px(950f), px(1747f), escala)
-            corazon(px(150f), px(1886f), escala, favorito)
-            aleatorio(px(150f), px(2000f), escala, aleatorio)
-            circulo(px(300f), px(2178f), px(46f))
-            anterior(px(300f), px(2208f), escala)
-            circulo(px(780f), px(2208f), px(46f))
-            siguiente(px(780f), px(2208f), escala)
-
-            // El volumen se dibuja como una aguja corta sobre el arco, para que
-            // se vea que el arco responde.
-            val av = (ARCO_INICIO + (ARCO_FIN - ARCO_INICIO) * volumen.coerceIn(0f, 1f)) * PI.toFloat() / 180f
+            // 6) La aguja roja: marca por donde va la cancion, con su punto en
+            // la punta de adentro. Nace a la izquierda y barre hasta la derecha.
+            val aAguja = (180f + 180f * avance) * PI.toFloat() / 180f
+            val rAfuera = px(ARCO_R - 150f)
+            val rAdentro = px(ARCO_R - 270f)
             drawLine(
-                color = Color(0xFFCFCDD2),
-                start = Offset(px(ARCO_CX) + px(ARCO_R - 66f) * cos(av), px(ARCO_CY) + px(ARCO_R - 66f) * sin(av)),
-                end = Offset(px(ARCO_CX) + px(ARCO_R - 40f) * cos(av), px(ARCO_CY) + px(ARCO_R - 40f) * sin(av)),
-                strokeWidth = px(3f),
+                color = ACENTO,
+                start = Offset(px(ARCO_CX) + rAfuera * cos(aAguja), px(ARCO_CY) + rAfuera * sin(aAguja)),
+                end = Offset(px(ARCO_CX) + rAdentro * cos(aAguja), px(ARCO_CY) + rAdentro * sin(aAguja)),
+                strokeWidth = px(7f),
             )
+            drawCircle(
+                color = ACENTO,
+                radius = px(17f),
+                center = Offset(px(ARCO_CX) + rAdentro * cos(aAguja), px(ARCO_CY) + rAdentro * sin(aAguja)),
+            )
+
+            // 7) La fila de teclas, encima del anillo, en el orden de la lamina:
+            // corazon, cola, play, letra, repetir y menu.
+            corazon(px(250f), px(1847f), escala, favorito)
+            texto(medidor, cola, px(397f) - 30f * escala, px(1847f) - 20f * escala, 34f * escala, TEXTO)
+            drawRoundRect(
+                color = Color(0xFFE8E5EA),
+                topLeft = Offset(px(537f - 54f), px(1847f - 50f)),
+                size = Size(px(108f), px(100f)),
+                cornerRadius = CornerRadius(px(10f), px(10f)),
+                style = Stroke(width = px(3f)),
+            )
+            play(px(537f), px(1847f), escala, playing)
+            letra(px(722f), px(1847f), escala)
+            aleatorio(px(840f), px(1847f), escala, aleatorio)
+            puntosSuspensivos(px(957f), px(1847f), escala)
+
+            // 8) Los tiempos y el anterior/siguiente, dentro del cuadrante.
+            texto(medidor, transcurrido, px(540f) - 60f * escala, px(2172f), 44f * escala, TEXTO, negrita = true)
+            texto(medidor, restante, px(540f) - 40f * escala, px(2238f), 28f * escala, TEXTO_SUAVE)
+            circulo(px(312f), px(2210f), px(58f))
+            anterior(px(312f), px(2210f), escala)
+            circulo(px(762f), px(2210f), px(58f))
+            siguiente(px(762f), px(2210f), escala)
+
+            // La salida y el cast, arriba, como en la lamina.
+            cast(px(996f), px(228f), escala)
         }
     }
 }
 
 private const val ARCO_CX = 540f
-private const val ARCO_CY = 1738f
-private const val ARCO_R = 542f
-private const val ARCO_INICIO = -5f
-private const val ARCO_FIN = 185f
+private const val ARCO_CY = 2875f
+private const val ARCO_R = 960f
 
 private fun DrawScope.texto(
     medidor: TextMeasurer,
@@ -536,6 +531,28 @@ private fun DrawScope.aleatorio(x: Float, y: Float, escala: Float, prendido: Boo
 }
 
 /** Los tres puntos: abren el menu del reproductor, como en el resto de la app. */
+/** La tecla de la letra: una burbuja con dos renglones dentro. */
+private fun DrawScope.letra(x: Float, y: Float, escala: Float, activo: Boolean = false) {
+    val color = if (activo) ACENTO else Color(0xFFF2F0F3)
+    val w = 32f * escala
+    val h = 26f * escala
+    drawRoundRect(
+        color = color,
+        topLeft = Offset(x - w, y - h),
+        size = Size(w * 2f, h * 1.5f),
+        cornerRadius = CornerRadius(8f * escala, 8f * escala),
+        style = Stroke(width = 3.2f * escala),
+    )
+    val pico = Path().apply {
+        moveTo(x - w * 0.42f, y + h * 0.5f)
+        lineTo(x - w * 0.30f, y + h * 0.95f)
+        lineTo(x - w * 0.02f, y + h * 0.5f)
+    }
+    drawPath(pico, color, style = Stroke(width = 3.2f * escala))
+    drawLine(color, Offset(x - w * 0.60f, y - h * 0.42f), Offset(x + w * 0.60f, y - h * 0.42f), strokeWidth = 3.2f * escala)
+    drawLine(color, Offset(x - w * 0.60f, y - h * 0.02f), Offset(x + w * 0.18f, y - h * 0.02f), strokeWidth = 3.2f * escala)
+}
+
 private fun DrawScope.puntosSuspensivos(x: Float, y: Float, escala: Float) {
     for (i in -1..1) {
         drawCircle(
