@@ -265,14 +265,20 @@ fun HomeScreen(
     // puesto, y toma de la misma fuente las portadas y los titulos.
     if (temaActivo == "casete") {
         val estantes = (state as? UiState.Success)?.data.orEmpty()
+        val items1 = mutableListOf<ShelfItem>()
         val arte1 = mutableListOf<CaseteArte>()
         for (item in estantes.getOrNull(0)?.items?.take(3).orEmpty()) {
+            items1 += item
             arte1 += CaseteArte(item.title, item.subtitle, rememberCoverBitmap(item.thumbnailUrl))
         }
+        val items3 = mutableListOf<ShelfItem>()
         val arte3 = mutableListOf<CaseteArte>()
         for (item in estantes.getOrNull(1)?.items?.take(4).orEmpty()) {
+            items3 += item
             arte3 += CaseteArte(item.title, item.subtitle, rememberCoverBitmap(item.thumbnailUrl))
         }
+        val titulo1 = estantes.getOrNull(0)?.title.orEmpty()
+        val titulo3 = estantes.getOrNull(1)?.title.orEmpty()
         val cintas = mutableListOf<CaseteCinta>()
         for ((i, item) in estantes.getOrNull(2)?.items?.take(4).orEmpty().withIndex()) {
             val color = PALETA_CINTAS[i % PALETA_CINTAS.size]
@@ -292,6 +298,10 @@ fun HomeScreen(
             onPlayPause = onTransportPlayPause ?: {},
             onRebobinar = onTransportPrevious ?: {},
             onAvanzar = onTransportNext ?: {},
+            // Tocar una portada abre lo que muestra, igual que en la lista de
+            // siempre: el tema cambia el dibujo, no lo que hace la pantalla.
+            onPortada = { i -> items1.getOrNull(i)?.let { onItemClick(it, titulo1) } },
+            onAlbum = { i -> items3.getOrNull(i)?.let { onItemClick(it, titulo3) } },
         )
         return
     }

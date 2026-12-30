@@ -99,6 +99,8 @@ fun CaseteInicio(
     onPlayPause: () -> Unit = {},
     onAvanzar: () -> Unit = {},
     onReciente: () -> Unit = {},
+    onPortada: (Int) -> Unit = {},
+    onAlbum: (Int) -> Unit = {},
 ) {
     val medidor = rememberTextMeasurer()
 
@@ -111,6 +113,11 @@ fun CaseteInicio(
                 val e = size.width / MARCO_ANCHO
                 val x = punto.x / e
                 val y = punto.y / e
+                // Las portadas: cada estuche abre lo que muestra.
+                val i1 = indicePortada(x, y, 175f, 604f, 214f, 288f, 258f, estante1.size)
+                if (i1 >= 0) { onPortada(i1); return@detectTapGestures }
+                val i3 = indicePortada(x, y, 104f, 1376f, 206f, 182f, 222f, estante3.size)
+                if (i3 >= 0) { onAlbum(i3); return@detectTapGestures }
                 when {
                     y in 180f..270f && x in 880f..1070f -> onBuscar()
                     y in 190f..310f && x < 880f -> onSaludo()
@@ -422,6 +429,29 @@ fun CaseteInicio(
             }
         }
     }
+}
+
+/**
+ * Que portada se toco. Devuelve -1 si el dedo cayo entre dos o fuera del
+ * estante. Las cuentas van en pixeles del marco, igual que el dibujo.
+ */
+private fun indicePortada(
+    x: Float,
+    y: Float,
+    x0: Float,
+    y0: Float,
+    ancho: Float,
+    alto: Float,
+    paso: Float,
+    cuantas: Int,
+): Int {
+    if (cuantas <= 0) return -1
+    if (y < y0 || y > y0 + alto) return -1
+    if (x < x0) return -1
+    val i = ((x - x0) / paso).toInt()
+    if (i < 0 || i >= cuantas) return -1
+    if (x > x0 + i * paso + ancho) return -1
+    return i
 }
 
 /**

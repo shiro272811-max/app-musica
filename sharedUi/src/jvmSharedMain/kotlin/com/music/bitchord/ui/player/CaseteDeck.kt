@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -65,6 +66,7 @@ fun CaseteDeck(
     onPlayPause: () -> Unit = {},
     onAnterior: () -> Unit = {},
     onSiguiente: () -> Unit = {},
+    onLetra: () -> Unit = {},
 ) {
     val medidor = rememberTextMeasurer()
 
@@ -76,6 +78,11 @@ fun CaseteDeck(
                 val y = punto.y / e
                 // Las teclas de la madera, en coordenadas del aparato.
                 val alto = y - Y0
+                // La etiqueta LETRA pegada en el papel del casete.
+                if (alto in 452f * ESCALA..535f * ESCALA && x / ESCALA in 556f..740f) {
+                    onLetra()
+                    return@detectTapGestures
+                }
                 if (alto in 1240f * ESCALA..1350f * ESCALA) {
                     val traza = x / ESCALA
                     when {
@@ -157,6 +164,33 @@ fun CaseteDeck(
                 cornerRadius = CornerRadius(px(3f * ESCALA)),
             )
             drawCircle(Color(0xFFFFE196), radius = px(5f * ESCALA), center = Offset(x0 + recorrido, sy))
+
+            // 3b) La etiqueta LETRA, pegada sobre el papel del casete. Es la
+            // unica tecla que no esta en el aparato, y va aqui porque el papel
+            // es del casete, no del mueble: asi no se inventa una pieza nueva.
+            val etx0 = ax(568f)
+            val ety0 = ay(462f)
+            val etAncho = ax(168f) - ax(0f)
+            val etAlto = ay(520f) - ay(0f)
+            drawRoundRect(
+                color = Color(0xFFF3ECDA),
+                topLeft = Offset(etx0, ety0),
+                size = Size(etAncho, etAlto),
+                cornerRadius = CornerRadius(px(6f * ESCALA)),
+            )
+            drawRoundRect(
+                color = Color(0xFF9C8B63),
+                topLeft = Offset(etx0, ety0),
+                size = Size(etAncho, etAlto),
+                cornerRadius = CornerRadius(px(6f * ESCALA)),
+                style = Stroke(width = px(2f * ESCALA)),
+            )
+            textoDeck(
+                medidor, "LETRA",
+                etx0 + etAncho / 2f - 44f * ESCALA * e,
+                ety0 + etAlto * 0.5f + 12f * ESCALA * e,
+                px(30f * ESCALA), Color(0xFF2E1A00), negrita = true, mono = true,
+            )
 
             // 4) Los dos tiempos bajo la linea.
             textoDeck(medidor, transcurrido, ax(140f), ay(424f), px(20f * ESCALA), TIEMPO, mono = true)

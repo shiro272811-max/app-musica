@@ -5082,6 +5082,7 @@ fun NowPlayingScreen(
                             onPlayPause = onPlayPause,
                             onAnterior = onPrevious,
                             onSiguiente = onNext,
+                            onLetra = toggleLyrics,
                         )
                     }
                     val lyricsPreviewHidden = hideLyricsPreview || !syncedLyricsEnabled
