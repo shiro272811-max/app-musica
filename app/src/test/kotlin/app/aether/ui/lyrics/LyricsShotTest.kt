@@ -24,30 +24,44 @@ import java.io.FileOutputStream
 /**
  * The lyrics page drawn off the phone: the same Verse composable the app shows, with the same
  * typefaces, the same reading worked out by Romaniser, at a phone's size (411 × 914 dp at xxhdpi).
- * The picture is written to build/shots so CI can publish it and the page can be looked at without
- * installing anything.
+ * The pictures are written to build/shots so CI can publish them and the page can be looked at
+ * without installing anything. The plain [android.app.Application] is used: the app's own would
+ * load native libraries a unit test has no business loading.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w411dp-h914dp-xxhdpi")
+@Config(sdk = [34], qualifiers = "w411dp-h914dp-xxhdpi", application = android.app.Application::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class LyricsShotTest {
 
     @get:Rule
     val compose = createComposeRule()
 
-    /** A Japanese song with kanji in every line, and the line being sung in the middle of the page. */
-    private val lines = listOf(
+    /** Lines short enough for one word to a line, and the readings under them with room to spare. */
+    private val short = listOf(
         LyricsLine(0, "夜の窓に映る私"),
-        LyricsLine(4_000, "君に綴る言葉を探して"),
+        LyricsLine(4_000, "君に綴る"),
+        LyricsLine(8_000, "切なくて泣いた"),
+        LyricsLine(12_000, "ラララ、歌うよ。"),
+    )
+
+    /** A line that runs the width of the phone, to see the readings keep their place and their size. */
+    private val long = listOf(
+        LyricsLine(0, "夜の窓に映る私"),
+        LyricsLine(4_000, "君に綴る言葉を探して今夜もまた東京の街を歩いてる"),
         LyricsLine(8_000, "今日はいい天気ですね"),
-        LyricsLine(12_000, "切なくて泣いた"),
-        LyricsLine(16_000, "東京タワーを見上げた"),
-        LyricsLine(20_000, "ラララ、歌うよ。"),
+        LyricsLine(12_000, "東京タワーを見上げた"),
     )
 
     @Test
-    fun japaneseLyrics() {
+    fun shortLines() = shoot("letras-japones-corta", short)
+
+    @Test
+    fun longLine() = shoot("letras-japones-larga", long)
+
+    /** The page with [lines], the second one being sung, written to build/shots. */
+    private fun shoot(name: String, lines: List<LyricsLine>) {
         val glosses = Romaniser.lines(lines)
+        // The page reads the clock frame by frame, so it is driven by hand rather than waited on.
         compose.mainClock.autoAdvance = false
         compose.setContent {
             Box(Modifier.size(411.dp, 914.dp).background(Ink.Black)) {
@@ -63,6 +77,6 @@ class LyricsShotTest {
         compose.mainClock.advanceTimeBy(2_500)
         val bitmap = compose.onRoot().captureToImage().asAndroidBitmap()
         val folder = File("build/shots").apply { mkdirs() }
-        FileOutputStream(File(folder, "letras-japones.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        FileOutputStream(File(folder, "$name.png")).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }

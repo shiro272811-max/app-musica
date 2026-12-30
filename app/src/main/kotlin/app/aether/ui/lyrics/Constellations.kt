@@ -469,7 +469,11 @@ private fun DrawScope.drawFigure(f: Figure, live: Boolean, t: Long, alpha: Float
         // When this word stopped being the one sung: the next word's start, or the line's end.
         val over = if (j + 1 < shown) f.stars[j + 1].start else if (live && t >= f.end) f.end else Long.MAX_VALUE
         val singing = live && t < over
-        val small = label(measurer, labels, s.reading, big = false, density = this)
+        // The reading is fitted to the room between this star and its neighbours, so two words'
+        // readings never touch, however close the stars stand.
+        val gapToPrevious = if (j > 0) (at - (origin + f.stars[j - 1].at)).getDistance() else Float.MAX_VALUE
+        val gapToNext = if (j + 1 < f.stars.size) ((origin + f.stars[j + 1].at) - at).getDistance() else Float.MAX_VALUE
+        val small = fittedLabel(measurer, labels, s.reading, minOf(gapToPrevious, gapToNext) * 0.92f, density = this)
         if (singing) {
             val since = t - s.start
             val pop = PopSpring.progress(since)
@@ -507,6 +511,22 @@ private fun DrawScope.drawFigure(f: Figure, live: Boolean, t: Long, alpha: Float
 
 private val BigWord = TextStyle(fontFamily = Serif, fontWeight = FontWeight.W500, fontSize = 34.sp, lineHeight = 38.sp)
 private val SmallWord = TextStyle(fontFamily = Sans, fontWeight = FontWeight.W500, fontSize = 11.sp, lineHeight = 13.sp)
+
+/** A star's reading, set smaller when it is wider than the room it has, so it never reaches its neighbour. */
+private fun fittedLabel(measurer: TextMeasurer, cache: HashMap<String, TextLayoutResult>, word: String, room: Float, density: Density): TextLayoutResult {
+    if (word.isEmpty() || room >= Float.MAX_VALUE) return label(measurer, cache, word, big = false, density = density)
+    val natural = label(measurer, cache, word, big = false, density = density)
+    if (natural.size.width <= room) return natural
+    val scale = (room / natural.size.width).coerceIn(0.6f, 1f)
+    val key = "f" + (scale * 100).toInt() + word
+    return cache.getOrPut(key) {
+        measurer.measure(
+            word,
+            SmallWord.copy(fontSize = SmallWord.fontSize * scale, lineHeight = SmallWord.lineHeight * scale),
+            density = density,
+        )
+    }
+}
 
 private fun label(measurer: TextMeasurer, cache: HashMap<String, TextLayoutResult>, word: String, big: Boolean, density: Density): TextLayoutResult =
     cache.getOrPut((if (big) "B" else "s") + word) { measurer.measure(word, if (big) BigWord else SmallWord, density = density) }

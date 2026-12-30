@@ -50,6 +50,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -69,6 +70,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.ResolvedTextDirection
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -78,6 +81,7 @@ import app.aether.core.designsystem.theme.FluidSpring
 import app.aether.core.designsystem.theme.Ink
 import app.aether.core.designsystem.theme.Motion
 import app.aether.core.designsystem.theme.Serif
+import app.aether.core.lyrics.Japanese
 import app.aether.core.lyrics.LyricsLine
 import app.aether.ui.lyrics.line.LyricClock
 import kotlinx.coroutines.CoroutineScope
@@ -222,6 +226,13 @@ internal fun Verse(
             }
         }
     }
+    // Where each word of each line sits in it, and how it is read: the readings are drawn under the
+    // words they belong to, so they are worked out off the main thread, once for the song.
+    val rubyRows by produceState(emptyMap<Int, List<Japanese.Reading>>(), rows, shownGlosses, latinFirst) {
+        value = if (shownGlosses.isEmpty() || latinFirst) emptyMap() else withContext(Dispatchers.Default) {
+            rows.mapNotNull { row -> Japanese.readings(row.text).takeIf { it.isNotEmpty() }?.let { row.origin to it } }.toMap()
+        }
+    }
     val clock = rememberVerseClock(rows, positionNow, playing)
     // Only a song that names a second voice is laid out as a duet.
     val duet = remember(rows) { rows.any { it.alignEnd } }
@@ -323,6 +334,8 @@ internal fun Verse(
                         index = i,
                         line = latin ?: line,
                         gloss = gloss,
+                        // Latin first, the Latin letters are the line: the readings stay a line of their own.
+                        ruby = if (latin == null) rubyRows[line.origin] else null,
                         glossStyle = if (latin != null) OriginalStyle else GlossStyle,
                         glossOpen = reveal.progress,
                         clock = clock,
@@ -482,11 +495,77 @@ private fun rememberGlossReveal(key: Any, target: List<String?>): GlossReveal {
     return remember(key) { GlossReveal(progress.asState(), shown) }
 }
 
+/**
+ * A line's readings under the words they belong to: each one stands over the characters it covers,
+ * taken from the line's own layout, so it moves with the words it reads. A reading wider than the
+ * room between its neighbours is set smaller (never below 0.6 of the size) rather than run into the
+ * one beside it, and none is drawn past the line's ends.
+ */
+@Composable
+private fun RubyGloss(
+    text: String,
+    readings: List<Japanese.Reading>,
+    lineStyle: TextStyle,
+    glossStyle: TextStyle,
+    textAlign: TextAlign,
+    modifier: Modifier = Modifier,
+) {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val height = with(density) { glossStyle.lineHeight.toDp() }
+    Canvas(modifier.fillMaxWidth().height(height)) {
+        val width = size.width
+        if (width <= 0f || text.isEmpty()) return@Canvas
+        // The line measured as it is drawn, so a reading lands on its own characters.
+        val lineLayout = measurer.measure(
+            text,
+            lineStyle.copy(textAlign = textAlign),
+            maxWidth = width.toInt().coerceAtLeast(1),
+        )
+        // Where each reading wants to stand: the middle of the characters it covers, and how wide they are.
+        val wanted = readings.mapNotNull { reading ->
+            if (reading.romaji.isBlank()) return@mapNotNull null
+            val from = reading.start.coerceIn(0, text.length - 1)
+            val until = (reading.end - 1).coerceIn(from, text.length - 1)
+            val box = lineLayout.getBoundingBox(from, until + 1)
+            Triple(box.center.x, box.width, reading.romaji)
+        }
+        if (wanted.isEmpty()) return@Canvas
+        val gap = 3.dp.toPx()
+        val smallest = 24.dp.toPx()
+        wanted.forEachIndexed { i, entry ->
+            val (centre, _, romaji) = entry
+            // The room it may take: from the reading before it to the one after, less a gap.
+            val left = if (i > 0) (wanted[i - 1].first + centre) / 2f + gap else gap
+            val right = if (i + 1 < wanted.size) (wanted[i + 1].first + centre) / 2f - gap else width - gap
+            val room = (right - left).coerceAtLeast(smallest)
+            val natural = measurer.measure(romaji, glossStyle.copy(textAlign = TextAlign.Left), maxLines = 1)
+            val scale = if (natural.size.width <= room) 1f else (room / natural.size.width).coerceIn(0.6f, 1f)
+            val layout = if (scale == 1f) {
+                natural
+            } else {
+                measurer.measure(
+                    romaji,
+                    glossStyle.copy(
+                        fontSize = glossStyle.fontSize * scale,
+                        lineHeight = glossStyle.lineHeight * scale,
+                        textAlign = TextAlign.Left,
+                    ),
+                    maxLines = 1,
+                )
+            }
+            val x = (centre - layout.size.width / 2f).coerceIn(gap, (width - layout.size.width - gap).coerceAtLeast(gap))
+            drawText(layout, topLeft = Offset(x, 0f))
+        }
+    }
+}
+
 @Composable
 private fun VerseRow(
     index: Int,
     line: VLine,
     gloss: VLine?,
+    ruby: List<Japanese.Reading>?,
     glossStyle: TextStyle,
     glossOpen: State<Float>,
     clock: MutableLongState,
@@ -550,7 +629,21 @@ private fun VerseRow(
         horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start,
     ) {
         Voice(line, clock, style, isActive, sung, browsing, glow, GlowRoom, alignEnd, rise = !reduce, Modifier.fillMaxWidth())
-        gloss?.let { g ->
+        if (ruby != null && ruby.isNotEmpty()) {
+            RubyGloss(
+                text = line.text,
+                readings = ruby,
+                lineStyle = style,
+                glossStyle = glossStyle,
+                textAlign = style.textAlign,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .revealBelow(glossOpen)
+                    .padding(start = GlowRoom, end = GlowRoom, bottom = GlowRoom)
+                    .offset(y = -GlossTuck)
+                    .graphicsLayer { alpha = GlossAlpha },
+            )
+        } else gloss?.let { g ->
             Voice(
                 g, clock, glossStyle.copy(textAlign = style.textAlign), isActive, sung, browsing, 0f, 0.dp, alignEnd, rise = false,
                 Modifier

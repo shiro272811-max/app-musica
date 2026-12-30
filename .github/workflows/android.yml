@@ -71,7 +71,7 @@ jobs:
           cp /tmp/render.log /tmp/shots/render.log.txt 2>/dev/null || true
           cd /tmp/shots
           ls -l
-          [ -f letras-japones.png ] || exit 0
+          ls *.png >/dev/null 2>&1 || exit 0
           git init -q .
           git checkout -q -b shots
           git add .
