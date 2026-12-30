@@ -251,7 +251,7 @@ fun CuadranteDeck(
                 val a = ang * PI.toFloat() / 180f
                 val larga = i % 5 == 0
                 val r1 = px(ARCO_R)
-                val r2 = px(ARCO_R - if (larga) 104f else 56f)
+                val r2 = px(ARCO_R - if (larga) 112f else 62f)
                 drawLine(
                     color = if (larga) Color(0xFFE8E5EA) else Color(0xFF8A868C),
                     start = Offset(px(ARCO_CX) + r1 * cos(a), px(ARCO_CY) + r1 * sin(a)),
@@ -259,23 +259,11 @@ fun CuadranteDeck(
                     strokeWidth = if (larga) px(5f) else px(3f),
                 )
             }
-            // Las agujas finas que separan los tramos y suben hasta la fila de
-            // teclas, para que la fila se lea como parte del cuadrante.
-            for (i in 0..12) {
-                val a = (180f + i * 15f) * PI.toFloat() / 180f
-                drawLine(
-                    color = Color(0xFF3A363C),
-                    start = Offset(px(ARCO_CX) + px(ARCO_R - 104f) * cos(a), px(ARCO_CY) + px(ARCO_R - 104f) * sin(a)),
-                    end = Offset(px(ARCO_CX) + px(ARCO_R + 78f) * cos(a), px(ARCO_CY) + px(ARCO_R + 78f) * sin(a)),
-                    strokeWidth = px(2f),
-                )
-            }
-
             // 6) La aguja roja: marca por donde va la cancion, con su punto en
             // la punta de adentro. Nace a la izquierda y barre hasta la derecha.
             val aAguja = (180f + 180f * avance) * PI.toFloat() / 180f
-            val rAfuera = px(ARCO_R - 150f)
-            val rAdentro = px(ARCO_R - 270f)
+            val rAfuera = px(ARCO_R - 130f)
+            val rAdentro = px(ARCO_R - 340f)
             drawLine(
                 color = ACENTO,
                 start = Offset(px(ARCO_CX) + rAfuera * cos(aAguja), px(ARCO_CY) + rAfuera * sin(aAguja)),
@@ -319,7 +307,7 @@ fun CuadranteDeck(
 }
 
 private const val ARCO_CX = 540f
-private const val ARCO_CY = 2875f
+private const val ARCO_CY = 2960f
 private const val ARCO_R = 960f
 
 private fun DrawScope.texto(
