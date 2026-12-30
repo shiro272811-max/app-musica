@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -92,32 +91,43 @@ internal fun VelocimetroFace(
             // The light inside the dial, from the cover: warm where the sleeve is warm, and only in
             // the half above the heart, so it never creeps into the song's time.
             if (lights.isNotEmpty()) {
-                clipRect(bottom = heart.y) {
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            lights[0].copy(alpha = 0.20f),
+                            lights[0].copy(alpha = 0.09f),
+                            Color.Transparent,
+                        ),
+                        center = Offset(heart.x, heart.y - inner * 0.30f),
+                        radius = inner * 1.15f,
+                    ),
+                    radius = inner,
+                    center = heart,
+                )
+                if (lights.size > 1) {
                     drawCircle(
                         brush = Brush.radialGradient(
-                            colors = listOf(
-                                lights[0].copy(alpha = 0.22f),
-                                lights[0].copy(alpha = 0.10f),
-                                Color.Transparent,
-                            ),
-                            center = Offset(heart.x, heart.y - inner * 0.30f),
-                            radius = inner * 1.15f,
+                            colors = listOf(lights[1].copy(alpha = 0.11f), Color.Transparent),
+                            center = Offset(heart.x - inner * 0.45f, heart.y - inner * 0.45f),
+                            radius = inner * 0.95f,
                         ),
                         radius = inner,
                         center = heart,
                     )
-                    if (lights.size > 1) {
-                        drawCircle(
-                            brush = Brush.radialGradient(
-                                colors = listOf(lights[1].copy(alpha = 0.12f), Color.Transparent),
-                                center = Offset(heart.x - inner * 0.45f, heart.y - inner * 0.45f),
-                                radius = inner * 0.95f,
-                            ),
-                            radius = inner,
-                            center = heart,
-                        )
-                    }
                 }
+                // The light stops well above the song's time: it ramps to black before the heart, so
+                // the numbers always sit on black and the dial's lower half never glows.
+                val ramp = inner * 0.42f
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        1f to palette.black,
+                        startY = heart.y - ramp,
+                        endY = heart.y - ramp * 0.15f,
+                    ),
+                    topLeft = Offset(0f, heart.y - ramp),
+                    size = Size(width, height - (heart.y - ramp)),
+                )
             }
             // The band the controls sit on: a dark strip with an edge at both sides.
             drawArc(
