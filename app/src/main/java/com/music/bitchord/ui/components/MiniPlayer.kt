@@ -384,6 +384,29 @@ fun MiniPlayer(
     // height if the row's contents ever change it — which is what keeps a pill
     // a pill instead of a rounded rectangle. Same idiom as [FloatingBottomBar]
     // directly below it, so the two shapes are the same family.
+    // La pildora se viste con el tema puesto: deja de ser la barra de siempre y
+    // pasa a ser del mismo material que la pantalla que tiene debajo.
+    val temaActivo by com.music.bitchord.ui.player.PlayerSettings.temaActivo.collectAsStateWithLifecycle()
+    val tinte = when (temaActivo) {
+        "casete" -> Color(0xFF2E1A00)
+        "cuadrante" -> Color(0xFFF2F0F3)
+        else -> MaterialTheme.colorScheme.onBackground
+    }
+    val tinteSuave = when (temaActivo) {
+        "casete" -> Color(0xFF6B5636)
+        "cuadrante" -> Color(0xFF9A959C)
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val fondo = when (temaActivo) {
+        "casete" -> Color(0xFFF2EADA)
+        "cuadrante" -> Color(0xFF0C0B0E)
+        else -> MaterialTheme.colorScheme.surface
+    }
+    val fondoSuave = when (temaActivo) {
+        "casete" -> Color(0xFFE2D6BA)
+        "cuadrante" -> Color(0xFF1B191E)
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
     val shape = RoundedCornerShape(percent = 50)
     Box(
         modifier = modifier
@@ -405,11 +428,11 @@ fun MiniPlayer(
             .clip(shape)
             .then(
                 if (reduceDynamicBlur) {
-                    Modifier.background(MaterialTheme.colorScheme.surface)
+                    Modifier.background(fondo)
                 } else {
                     Modifier.optimizedHazeEffect(
                         state = hazeState,
-                        style = HazeMaterials.thin(MaterialTheme.colorScheme.surface),
+                        style = HazeMaterials.thin(fondo),
                     )
                 },
             )
@@ -441,7 +464,7 @@ fun MiniPlayer(
                     .playerDockArt(dock, ART_CORNER)
                     .clip(RoundedCornerShape(ART_CORNER))
                     .thumbnailBorder(RoundedCornerShape(ART_CORNER))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                    .background(fondoSuave),
             ) {
                 MiniPlayerArtwork(song, autoMixArtwork)
                 // A music video keeps playing in the cover's place, cropped to
@@ -464,20 +487,20 @@ fun MiniPlayer(
                 ExplicitSongTitle(
                     song = song,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    badgeColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = tinte,
+                    badgeColor = tinteSuave,
                     fadeOverflow = true,
                 )
                 FadingLine(
                     text = song.artist,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = tinteSuave,
                 )
             }
             if (isLoading) {
                 Box(Modifier.size(GLYPH_SLOT), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.onBackground,
+                        color = tinte,
                         strokeWidth = 2.dp,
                         modifier = Modifier.size(SPINNER_SIZE),
                     )
@@ -498,7 +521,7 @@ fun MiniPlayer(
                         playPainter = rememberVectorPainter(Icons.Rounded.PlayArrow),
                         pausePainter = rememberVectorPainter(Icons.Rounded.Pause),
                         contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                        tint = MaterialTheme.colorScheme.onBackground,
+                        tint = tinte,
                         modifier = Modifier.size(GLYPH_SIZE),
                     )
                 }
@@ -517,7 +540,7 @@ fun MiniPlayer(
             ) {
                 MiniPlayerNextGlyph(
                     motion = nextMotion,
-                    tint = MaterialTheme.colorScheme.onBackground
+                    tint = tinte
                         .copy(alpha = if (controlsLocked) 0.3f else 1f),
                 )
             }
