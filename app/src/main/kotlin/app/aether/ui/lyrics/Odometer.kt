@@ -40,6 +40,7 @@ import app.aether.core.designsystem.theme.Serif
 import app.aether.core.lyrics.LyricsLine
 import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
