@@ -48,6 +48,8 @@ internal fun VelocimetroScreen(
     remaining: String,
     modifier: Modifier = Modifier,
     art: ImageBitmap? = null,
+    onPrevious: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null,
     weights: List<Float> = List(8) { 1f },
     cell: @Composable (index: Int) -> Unit = {},
 ) {
@@ -74,6 +76,8 @@ internal fun VelocimetroScreen(
                 elapsed = elapsed,
                 remaining = remaining,
                 art = art,
+                onPrevious = onPrevious,
+                onNext = onNext,
                 weights = weights,
                 cell = cell,
             )

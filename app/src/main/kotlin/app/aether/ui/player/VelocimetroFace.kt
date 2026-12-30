@@ -1,6 +1,9 @@
 package app.aether.ui.player
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -12,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -25,6 +29,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.aether.core.designsystem.art.AmbientColors
+import app.aether.core.designsystem.component.Glyph
+import app.aether.core.designsystem.component.Icon
 import app.aether.core.designsystem.theme.LocalSincopaTheme
 import app.aether.core.designsystem.theme.Type
 import kotlin.math.PI
@@ -55,6 +61,8 @@ internal fun VelocimetroFace(
     endDeg: Float = 340f,
     thickness: Dp = 64.dp,
     art: ImageBitmap? = null,
+    onPrevious: (() -> Unit)? = null,
+    onNext: (() -> Unit)? = null,
     cell: @Composable (index: Int) -> Unit = {},
 ) {
     val palette = LocalSincopaTheme.current.palette
@@ -221,6 +229,27 @@ internal fun VelocimetroFace(
                     .size(with(density) { (chord * 0.98f).toDp() }, thickness),
                 contentAlignment = Alignment.Center,
             ) { cell(i) }
+        }
+
+        // The two keys either side of the time, inside the dial, as the picture has them: rings of
+        // light around the previous and the next song.
+        val keySize = 56.dp
+        val keyY = heart.y + with(density) { 6.dp.toPx() }
+        val keyX = with(density) { 112.dp.toPx() }
+        for ((sign, glyph, action) in listOf(
+            Triple(-1f, Glyph.Previous, onPrevious),
+            Triple(1f, Glyph.Next, onNext),
+        )) {
+            if (action == null) continue
+            Box(
+                Modifier
+                    .offset { IntOffset((heart.x + sign * keyX - with(density) { keySize.toPx() } / 2f).roundToInt(), keyY.roundToInt()) }
+                    .size(keySize)
+                    .border(1.dp, palette.white.copy(alpha = 0.22f), CircleShape)
+                    .clip(CircleShape)
+                    .clickable(onClick = action),
+                contentAlignment = Alignment.Center,
+            ) { Icon(glyph, color = { palette.white.copy(alpha = 0.9f) }, size = 22.dp) }
         }
 
         // The song's time just under the heart of the dial, where the hand never crosses it: gone,

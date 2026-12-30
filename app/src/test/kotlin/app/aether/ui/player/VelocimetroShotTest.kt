@@ -95,6 +95,8 @@ class VelocimetroShotTest {
                     elapsed = "0:24",
                     remaining = "-2:45",
                     art = art,
+                    onPrevious = {},
+                    onNext = {},
                     weights = weights,
                 ) { index ->
                     keys(index)
