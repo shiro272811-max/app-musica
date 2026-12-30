@@ -386,7 +386,7 @@ fun MiniPlayer(
     // directly below it, so the two shapes are the same family.
     // La pildora se viste con el tema puesto: deja de ser la barra de siempre y
     // pasa a ser del mismo material que la pantalla que tiene debajo.
-    val temaActivo by com.music.bitchord.ui.player.PlayerSettings.temaActivo.collectAsStateWithLifecycle()
+    val temaActivo by com.music.bitchord.themes.ThemeStore.activeId.collectAsStateWithLifecycle()
     val tinte = when (temaActivo) {
         "casete" -> Color(0xFF2E1A00)
         "cuadrante" -> Color(0xFFF2F0F3)
