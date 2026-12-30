@@ -16,7 +16,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '24'
       - name: Firma
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -37,10 +37,23 @@ jobs:
       - name: Compilar
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleRelease --stacktrace
+          ./gradlew :app:assembleRelease --stacktrace 2>&1 | tee /tmp/build.log
           mkdir -p dist
           cp app/build/outputs/apk/release/*.apk dist/ 2>/dev/null || true
           ls -l dist
+      - name: Guardar el registro si falla
+        if: always()
+        run: |
+          if [ ! -f dist ] || [ -z "$(ls -A dist 2>/dev/null)" ]; then
+            mkdir -p /tmp/logbranch && cd /tmp/logbranch
+            cp /tmp/build.log build.log.txt 2>/dev/null || echo "sin log" > build.log.txt
+            git init -q && git checkout -q -b buildlog
+            git add -A && git -c user.email=ci@ci -c user.name=ci commit -q -m "log"
+            git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" buildlog
+          fi
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Publicar
         uses: softprops/action-gh-release@v2
         with:
