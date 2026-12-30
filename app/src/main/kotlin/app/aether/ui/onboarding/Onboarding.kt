@@ -153,7 +153,7 @@ fun Onboarding(onDone: () -> Unit, modifier: Modifier = Modifier) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Txt(
-                    "Aether",
+                    "Síncopa",
                     MastheadStyle,
                     modifier = Modifier
                         .onGloballyPositioned { arrival.masthead = it.boundsInRoot() }

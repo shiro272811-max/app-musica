@@ -68,11 +68,11 @@ fun UpdateSheet(updates: UpdateCenter) {
                 Box(Modifier.fillMaxWidth().padding(top = 28.dp), contentAlignment = Alignment.Center) { GridDots() }
             }
             is UpdateState.UpToDate -> {
-                Heading("Software update", "AETHER is up to date", listOf("You have the newest version, ${s.current}."))
+                Heading("Software update", "Síncopa is up to date", listOf("You have the newest version, ${s.current}."))
                 Actions(listOf(Action(Glyph.Check, "Done") { updates.dismiss() }))
             }
             is UpdateState.Offer -> {
-                Heading("A new edition", "AETHER ${s.release.version}", s.highlights.ifEmpty { listOf("A newer version is out.") }, changes = s.highlights.isNotEmpty())
+                Heading("A new edition", "Síncopa ${s.release.version}", s.highlights.ifEmpty { listOf("A newer version is out.") }, changes = s.highlights.isNotEmpty())
                 Actions(
                     listOfNotNull(
                         if (s.canInstall) {
@@ -91,14 +91,14 @@ fun UpdateSheet(updates: UpdateCenter) {
                 val progress = s.total?.let { (s.done.toFloat() / it).coerceIn(0f, 1f) } ?: 0f
                 Heading(
                     "Downloading",
-                    "AETHER ${s.release.version}",
+                    "Síncopa ${s.release.version}",
                     listOf(s.total?.let { "${megabytes(s.done)} of ${megabytes(it)}" } ?: megabytes(s.done), "Keep listening: pull this away, and AETHER asks again when it's ready."),
                 )
                 Filling(progress)
                 Actions(listOf(Action(Glyph.Close, "Stop") { updates.cancel() }))
             }
             is UpdateState.Verifying -> {
-                Heading("Checking the download", "AETHER ${s.release.version}", listOf("Making sure it's the release, and signed like your AETHER."))
+                Heading("Checking the download", "Síncopa ${s.release.version}", listOf("Making sure it's the release, and signed like your Síncopa."))
                 Filling(1f)
             }
             is UpdateState.NeedsPermission -> {
@@ -106,11 +106,11 @@ fun UpdateSheet(updates: UpdateCenter) {
                 Actions(listOf(Action(Glyph.Forward, "Open Android settings") { openSettings(context, updates) }, github(s.release)))
             }
             is UpdateState.Installing -> {
-                Heading("Installing", "AETHER ${s.release.version}", listOf("Android asks you to confirm. AETHER closes while it updates; your library stays as it is."))
+                Heading("Installing", "Síncopa ${s.release.version}", listOf("Android asks you to confirm. Síncopa closes while it updates; your library stays as it is."))
             }
             is UpdateState.Failed -> {
                 val (title, line) = when (s.problem) {
-                    UpdateProblem.NO_CONNECTION -> "Couldn't look for updates" to "AETHER couldn't reach GitHub. Check your connection and try again."
+                    UpdateProblem.NO_CONNECTION -> "Couldn't look for updates" to "Síncopa couldn't reach GitHub. Check your connection and try again."
                     UpdateProblem.RATE_LIMITED -> "Couldn't look for updates" to "GitHub asked for fewer checks from this network. Try again in an hour."
                     UpdateProblem.NOTHING_TO_DOWNLOAD -> "Nothing to download here" to "This release has no app attached. Get it from its page on GitHub."
                     UpdateProblem.DOWNLOAD -> "The download stopped" to "It didn't finish. Check your connection and try again, or get it from GitHub."

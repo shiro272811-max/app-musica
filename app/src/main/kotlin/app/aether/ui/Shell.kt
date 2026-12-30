@@ -344,7 +344,7 @@ fun Shell() {
     val updateState by container.updates.state.collectAsStateWithLifecycle()
     val offered = (updateState as? app.aether.update.UpdateState.Offer)?.release?.version?.toString()
     LaunchedEffect(offered) {
-        if (offered != null && player.visible) keep.note("AETHER $offered is out")
+        if (offered != null && player.visible) keep.note("Síncopa $offered is out")
     }
 
     AutoQueue(actions)
@@ -777,7 +777,7 @@ internal fun DayCapsule(modifier: Modifier = Modifier, backdrop: Backdrop? = Loc
         modifier
             .height(32.dp)
             .semantics {
-                contentDescription = if (onClick == null) "AETHER. $day" else "$day. Listening history"
+                contentDescription = if (onClick == null) "Síncopa. $day" else "$day. Listening history"
                 if (onClick != null) role = Role.Button
             }
             .liquidGlass(Corners.Pill, GlassWeight.Key, liquid, tint = Ash, backdrop = backdrop)

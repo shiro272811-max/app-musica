@@ -344,8 +344,8 @@ fun MetalCardOverlay(export: CardExport, onSaved: (String) -> Unit) {
 }
 
 private fun fileName(content: CardContent): String = when (content) {
-    is CardContent.Profile -> "AETHER card"
-    is CardContent.Song -> "AETHER " + content.track.title.replace(Regex("[^\\p{L}\\p{N} ]"), "").trim().take(40)
+    is CardContent.Profile -> "Síncopa card"
+    is CardContent.Song -> "Síncopa " + content.track.title.replace(Regex("[^\\p{L}\\p{N} ]"), "").trim().take(40)
 }
 
 /** How words are cut into each finish: bright on the black, dark on the silver, each with the edge the metal gives it. */
@@ -405,7 +405,7 @@ private fun Caps(
 @Composable
 private fun Logo(e: Engraving, size: Float, modifier: Modifier = Modifier) {
     BasicText(
-        "Aether",
+        "Síncopa",
         modifier,
         style = TextStyle(brush = e.ink, fontFamily = Script, fontWeight = FontWeight.W400, fontSize = size.sp, lineHeight = (size * 1.2f).sp, shadow = e.edge),
         softWrap = false,
@@ -658,7 +658,7 @@ private fun saveToPhone(context: Context, bitmap: Bitmap, name: String, wanted: 
 /** A copy in the app's own cache to hand to whichever app the listener shares with. */
 private fun shareFile(context: Context, bitmap: Bitmap): Uri {
     val folder = File(context.cacheDir, "shared").apply { mkdirs() }
-    val file = File(folder, "AETHER card.png")
+    val file = File(folder, "Síncopa card.png")
     FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     return FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 }
@@ -667,7 +667,7 @@ private fun share(context: Context, uri: Uri) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"
         putExtra(Intent.EXTRA_STREAM, uri)
-        clipData = ClipData.newRawUri("AETHER card", uri)
+        clipData = ClipData.newRawUri("Síncopa card", uri)
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
     context.startActivity(Intent.createChooser(send, "Share your card").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))

@@ -1,0 +1,75 @@
+Síncopa
+Copyright (C) 2026 Shiro Gasai
+
+Síncopa is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. The full licence text is in LICENSE.
+
+Síncopa is a modified version of AETHER. It is not AETHER, and it is not
+endorsed by AETHER's authors.
+
+--------------------------------------------------------------------------
+This program is built on the work of others
+--------------------------------------------------------------------------
+
+AETHER
+  https://github.com/GHOSTxASR/AETHER
+  Copyright the AETHER authors.
+  Licensed under the GNU General Public License v3.
+  Síncopa's playback engine, catalogue, lyrics pipeline, design system and
+  screens come from AETHER.
+
+BitChord
+  https://github.com/TeamBitChord/BitChord
+  Copyright the BitChord authors.
+  Licensed under the GNU General Public License v3.
+  AETHER's player, word-by-word lyrics page, mesh light behind Now Playing,
+  home-screen widgets, equaliser, cast model and playlist import follow
+  BitChord's work; so does the explicit-song mark.
+
+Mochy Music
+  https://github.com/realidkroo/Mochy-Music
+  Copyright the Mochy Music authors.
+  Licensed under the GNU General Public License v3.
+  The Japanese romanisation (Kuromoji tokens read word by word, in Hepburn)
+  comes from Mochy Music's lyrics engine.
+
+PODIUM
+  Copyright the PODIUM authors.
+  Licensed under the GNU General Public License v3.
+  The continuous-line lyrics page, search order and full-screen behaviour
+  follow PODIUM's.
+
+LastWave
+  Copyright the LastWave authors.
+  Licensed under the GNU General Public License v3.
+  The cast server and the song-matching rules when a playlist is brought in
+  follow LastWave's.
+
+NewPipe
+  https://github.com/TeamNewPipe/NewPipeExtractor
+  Copyright the NewPipe authors.
+  Licensed under the GNU General Public License v3.
+  Stream extraction follows NewPipe's.
+
+Libraries
+  AndroidX Media3 (Apache License 2.0), Coil (Apache License 2.0),
+  Kyant Backdrop (Apache License 2.0), Kuromoji IPADIC
+  (Apache License 2.0), Kotlin and Kotlin Coroutines (Apache License 2.0),
+  Compose (Apache License 2.0).
+
+Lyrics
+  Timed lyrics are asked of LRCLIB (https://lrclib.net), whose data is
+  offered under CC0. Lyrics written into a file are read from the file.
+
+Type
+  Pinyon Script, EB Garamond, Montserrat and JetBrains Mono, under the
+  SIL Open Font License 1.1.
+
+Icons
+  Phosphor Icons (MIT).
+
+A full copy of the GNU General Public License v3 is in LICENSE. The source
+code of this build is published at
+https://github.com/shiro272811-max/app-musica

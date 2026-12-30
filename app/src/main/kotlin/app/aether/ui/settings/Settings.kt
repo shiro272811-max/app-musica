@@ -328,7 +328,7 @@ fun SettingsScreen() {
                 }
                 Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                     Words(
-                        "AETHER ${container.updates.version}",
+                        "Síncopa ${container.updates.version}",
                         if (container.updates.looksByItself) "The version on this phone." else "A test build: it looks for updates only when asked, and a release installs from GitHub.",
                         Modifier.weight(1f),
                     )
@@ -340,21 +340,21 @@ fun SettingsScreen() {
         }
         item {
             Section("Privacy") {
-                Paragraph("AETHER has no analytics and no accounts. Your likes, playlists and history stay on this phone. The only requests it makes are the ones that load pages and play music; if you leave them on, the ones for timed lyrics, song video, artist and album art, and a newer AETHER; and, when you paste a playlist's link to bring it in, the one for that playlist's public page, asked for as AETHER. The music on the phone is read on the phone.")
+                Paragraph("Síncopa has no analytics and no accounts. Your likes, playlists and history stay on this phone. The only requests it makes are the ones that load pages and play music; if you leave them on, the ones for timed lyrics, song video, artist and album art, and a newer Síncopa; and, when you paste a playlist's link to bring it in, the one for that playlist's public page, asked for as Síncopa. The music on the phone is read on the phone.")
             }
         }
         item {
             Section("About") {
                 Words(
-                    "AETHER ${container.updates.version}",
-                    "Free software under the GNU GPL v3. Built on PODIUM's, LastWave's, BitChord's and NewPipe's work, Media3, Coil and Kyant's Backdrop; set in Pinyon Script, EB Garamond, Montserrat and JetBrains Mono (SIL Open Font License).",
+                    "Síncopa ${container.updates.version}",
+                    "Free software under the GNU GPL v3. Síncopa is built on AETHER's work, and on PODIUM's, LastWave's, BitChord's and NewPipe's; with Media3, Coil, Kuromoji and Kyant's Backdrop; set in Pinyon Script, EB Garamond, Montserrat and JetBrains Mono (SIL Open Font License). Its full notice is in NOTICE.",
                     Modifier.padding(vertical = 18.dp),
                 )
                 // What went wrong last time AETHER closed by itself: kept on the phone, sent only if you send it.
                 var crash by remember { mutableStateOf(app.aether.CrashNote.read(context)) }
                 crash?.let { note ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Words("AETHER closed by itself", "What went wrong is kept on this phone. Share it with whoever makes AETHER, if you like; nothing is sent otherwise.", Modifier.weight(1f))
+                        Words("Síncopa closed by itself", "What went wrong is kept on this phone. Share it with whoever makes Síncopa, if you like; nothing is sent otherwise.", Modifier.weight(1f))
                         Spacer(Modifier.width(WordsToKey))
                         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             GlassPill("Share", small = true, onClick = {
