@@ -68,6 +68,7 @@ internal fun VelocimetroFace(
     weights: List<Float> = List(8) { 1f },
     startDeg: Float = 200f,
     endDeg: Float = 340f,
+    cellInset: Float = 22f,
     thickness: Dp = 64.dp,
     art: ImageBitmap? = null,
     onPrevious: (() -> Unit)? = null,
@@ -102,7 +103,12 @@ internal fun VelocimetroFace(
                 add(running)
             }
         }
-        val angleAt = { fraction: Float -> startDeg + fraction * sweep }
+        // The keys sit in the middle of the band, not at its very ends: the band runs off the page at
+        // both sides, so a key placed at its end would be half outside the screen. The band keeps its
+        // full sweep; only the cells are pulled in.
+        val cellStart = startDeg + cellInset
+        val cellSweep = sweep - 2f * cellInset
+        val angleAt = { fraction: Float -> cellStart + fraction * cellSweep }
 
         Canvas(Modifier.fillMaxSize()) {
             // The dial's face is solid: the queue runs behind it and must not show through, the way
@@ -230,7 +236,7 @@ internal fun VelocimetroFace(
         for (i in weights.indices) {
             val mid = angleAt((edges[i] + edges[i + 1]) / 2f)
             val point = onCircle(heart, middle, mid)
-            val span = (edges[i + 1] - edges[i]) * sweep
+            val span = (edges[i + 1] - edges[i]) * cellSweep
             val chord = 2f * middle * sin((span / 2f) * PI.toFloat() / 180f)
             Box(
                 Modifier
