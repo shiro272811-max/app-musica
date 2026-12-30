@@ -88,6 +88,9 @@ internal fun VelocimetroFace(
         val angleAt = { fraction: Float -> startDeg + fraction * sweep }
 
         Canvas(Modifier.fillMaxSize()) {
+            // The dial's face is solid: the queue runs behind it and must not show through, the way
+            // a dial's own face hides what is behind the dashboard.
+            drawCircle(palette.black, radius = inner, center = heart)
             // The light inside the dial, from the cover: warm where the sleeve is warm, and only in
             // the half above the heart, so it never creeps into the song's time.
             if (lights.isNotEmpty()) {
