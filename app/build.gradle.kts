@@ -71,6 +71,17 @@ android {
         resValues = true
     }
     packaging {
+        resources {
+            // Kuromoji's two jars (core and the ipadic dictionary) each bring these; only one may be
+            // packed, and neither is needed at runtime.
+            excludes += setOf(
+                "META-INF/CONTRIBUTORS.md",
+                "META-INF/LICENSE.md",
+                "META-INF/LICENSE-notice.md",
+                "META-INF/DEPENDENCIES",
+                "META-INF/INDEX.LIST",
+            )
+        }
         jniLibs {
             // ONNX Runtime (Automix's beat and voice models) is 35 MB for each x86 type, which only
             // emulators and a few Chromebooks are: there, Automix measures without its models (its
