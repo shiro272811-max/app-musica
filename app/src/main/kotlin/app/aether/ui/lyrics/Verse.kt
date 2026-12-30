@@ -74,6 +74,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.aether.core.designsystem.glass.LocalReduceMotion
@@ -520,7 +521,7 @@ private fun RubyGloss(
         val lineLayout = measurer.measure(
             text,
             lineStyle.copy(textAlign = textAlign),
-            maxWidth = width.toInt().coerceAtLeast(1),
+            constraints = Constraints(maxWidth = width.toInt().coerceAtLeast(1)),
         )
         // Where each reading wants to stand: the middle of the characters it covers, and how wide they are.
         val wanted = readings.mapNotNull { reading ->
