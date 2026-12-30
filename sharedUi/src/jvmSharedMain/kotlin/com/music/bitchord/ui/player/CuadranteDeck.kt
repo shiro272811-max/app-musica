@@ -262,8 +262,8 @@ fun CuadranteDeck(
             // 6) La aguja roja: marca por donde va la cancion, con su punto en
             // la punta de adentro. Nace a la izquierda y barre hasta la derecha.
             val aAguja = (180f + 180f * avance) * PI.toFloat() / 180f
-            val rAfuera = px(ARCO_R - 74f)
-            val rAdentro = px(ARCO_R - 232f)
+            val rAfuera = px(ARCO_R - 60f)
+            val rAdentro = px(ARCO_R - 170f)
             drawLine(
                 color = ACENTO,
                 start = Offset(px(ARCO_CX) + rAfuera * cos(aAguja), px(ARCO_CY) + rAfuera * sin(aAguja)),
