@@ -79,10 +79,8 @@ class RuletaShotTest {
         compose.mainClock.autoAdvance = false
         val covers = covers()
         compose.setContent {
-            Box(Modifier.size(411.dp, 914.dp).background(Ink.Black)) {
-                Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(527.dp)) {
-                    Ruleta(covers = covers, titles = titles, state = state)
-                }
+            Box(Modifier.size(411.dp, 527.dp).background(Ink.Black)) {
+                Ruleta(covers = covers, titles = titles, state = state)
             }
         }
         compose.mainClock.advanceTimeBy(1_000)

@@ -33,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -199,7 +200,7 @@ fun Ruleta(
 
     val shape = remember(count) { RoundedCornerShape(CoverCorner.dp) }
 
-    BoxWithConstraints(modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier.fillMaxSize().clipToBounds()) {
         val unit = maxHeight.value / DesignHeight
         val focus = (unit * FocusSize).dp
 
@@ -296,7 +297,7 @@ fun Ruleta(
                 ) { state.roll++ },
         )
 
-        Column(Modifier.align(Alignment.BottomStart).padding(start = 20.dp, end = 20.dp, bottom = 20.dp)) {
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(0.62f).padding(start = 20.dp, bottom = 22.dp)) {
             Txt("AL AZAR", Type.Label, color = Ink.White.copy(alpha = 0.72f))
             Spacer(Modifier.size(6.dp))
             val rolling = state.phase == RuletaPhase.Rolling
