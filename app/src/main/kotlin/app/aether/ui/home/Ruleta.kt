@@ -81,7 +81,7 @@ private const val Pitch = 207f
 private const val FocusGap = 17f
 private const val CenterY = 230.5f
 private const val Overhang = 28f
-private const val CornerRadius = 25f
+private const val CoverCorner = 25f
 private const val PointerX = 120f
 private const val PointerY = 236f
 private const val PointerWidth = 68f
@@ -200,7 +200,7 @@ fun Ruleta(
         }
     }
 
-    val shape = remember(count) { RoundedCornerShape(CornerRadius.dp) }
+    val shape = remember(count) { RoundedCornerShape(CoverCorner.dp) }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         val unit = maxHeight.value / DesignHeight
