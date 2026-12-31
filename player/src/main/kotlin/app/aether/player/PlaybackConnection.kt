@@ -31,6 +31,9 @@ import android.os.Bundle
  * The screens' side of the engine: one [state] to read, and commands. It never holds playback
  * logic of its own; everything goes to the service through a Media3 controller.
  */
+/** How far the music goes down under the DJ's voice: low enough to hear her, still there. */
+private const val DuckLevel = 0.22f
+
 class PlaybackConnection(private val context: Context, private val scope: CoroutineScope) {
     private val _state = MutableStateFlow(PlaybackState())
     val state: StateFlow<PlaybackState> = _state.asStateFlow()
@@ -142,6 +145,11 @@ class PlaybackConnection(private val context: Context, private val scope: Corout
     fun remove(index: Int) = with { c -> if (index in 0 until c.mediaItemCount) c.removeMediaItem(index) }
     fun clearUpcoming() = with { c -> if (c.currentMediaItemIndex + 1 < c.mediaItemCount) c.removeMediaItems(c.currentMediaItemIndex + 1, c.mediaItemCount) }
     fun skipTo(index: Int) = with { c -> if (index in 0 until c.mediaItemCount) { c.seekTo(index, 0); c.play() } }
+
+    /** Lowers the music while a voice is over it, and brings it back when the voice stops. */
+    fun duck(level: Float = DuckLevel) = with { c -> c.volume = level.coerceIn(0f, 1f) }
+
+    fun unduck() = with { c -> c.volume = 1f }
 
     fun toggle() = with { c ->
         when {

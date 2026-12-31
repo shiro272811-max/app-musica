@@ -97,6 +97,9 @@ private const val LastPlayed = 16
 private class HomeMore(val anchor: String?, val sections: List<FeedSection>, val next: PageToken?)
 
 /** Listen: the day's music, as an editorial front page. */
+/** The roulette card height: the drum's own frame, as Mochy draws it. */
+private val RuletaCardHeight = 527.dp
+
 @Composable
 fun HomeScreen() {
     val container = LocalContainer.current
@@ -172,6 +175,11 @@ fun HomeScreen() {
     ) {
         // A photograph, not the service's abstract backdrop: the first cover on the page.
         item(key = "masthead") { Masthead(Modifier.separate(), onScreen = { list.firstVisibleItemIndex == 0 }, scrolling = { touching || list.isScrollInProgress }) }
+        // The roulette, as Mochy opens its own page: the drum of what was just played and of the
+        // people behind it, at the top of the home. Landing on a slot plays it.
+        if (unfiltered) item(key = "ruleta") {
+            app.aether.ui.home.RuletaCard(Modifier.fillMaxWidth().height(RuletaCardHeight))
+        }
         // Every row keeps its place in the list even while it's empty (the library's rows arrive a
         // frame after the page), so coming back restores the page exactly where it was left.
         item(key = "filters") {
