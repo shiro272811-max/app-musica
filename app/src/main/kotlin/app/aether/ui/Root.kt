@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -195,6 +196,9 @@ fun AetherRoot(container: Container, playBoot: Boolean, systemReducesMotion: Boo
         // The theme the app wears. Compás for now, until the settings can change it.
         LocalSincopaTheme provides Compas,
     ) {
+        // Every colour the app names is read from Ink, so the theme is worn once, here, and the whole
+        // app changes with it rather than each screen being told about it.
+        SideEffect { Ink.wear(Compas.palette) }
         // No black of its own: the window is already black (the theme), and a second coat was a whole
         // screen painted again on every frame for nothing.
         Box(Modifier.fillMaxSize()) {

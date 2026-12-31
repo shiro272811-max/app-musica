@@ -41,25 +41,32 @@ data class SincopaTheme(
 )
 
 /**
+ * The room Síncopa is built in, written out: black is the room, white is precious, most type is grey,
+ * and the one colour the app owns is the red of the dial's hand. Every theme starts from a set of
+ * these, and [Ink] wears whichever one is in force.
+ */
+val DefaultPalette = Palette(
+    black = Color(0xFF000000),
+    white = Color(0xFFFFFFFF),
+    grey = Color(0xFF9A9A9A),
+    dim = Color(0xFF828282),
+    faint = Color(0xFF3A3A3A),
+    charcoal = Color(0xFF0D0D0D),
+    coal = Color(0xFF161616),
+    hairline = Color(0x1AFFFFFF),
+    edge = Color(0x33FFFFFF),
+    glassTint = Color(0x52000000),
+    signal = Color(0xFFFF3B30),
+)
+
+/**
  * Compás: the base theme, and the one the app wears by default. A black room, white for what
  * matters, grey for the rest; artwork brings the only colour.
  */
 val Compas = SincopaTheme(
     id = "compas",
     label = "Compás",
-    palette = Palette(
-        black = Ink.Black,
-        white = Ink.White,
-        grey = Ink.Grey,
-        dim = Ink.Dim,
-        faint = Ink.Faint,
-        charcoal = Ink.Charcoal,
-        coal = Ink.Coal,
-        hairline = Ink.Hairline,
-        edge = Ink.Edge,
-        glassTint = Ink.GlassTint,
-        signal = Ink.Signal,
-    ),
+    palette = DefaultPalette,
 )
 
 /** Every theme the app can wear, in the order the settings will show them. */

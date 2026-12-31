@@ -3,6 +3,7 @@ package app.aether.core.designsystem.theme
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
@@ -14,31 +15,46 @@ import kotlin.math.sign
  * white. Artwork brings the only colour.
  */
 object Ink {
-    val Black = Color(0xFF000000)
-    val White = Color(0xFFFFFFFF)
+    /**
+     * The room in force. A theme sets it and every colour the app names is read from here, so a
+     * theme changes the whole app without a screen naming a colour of its own. Read as snapshot
+     * state, so switching one repaints what is on screen.
+     */
+    private val room = mutableStateOf(DefaultPalette)
+
+    /** Wears [palette] from now on. */
+    fun wear(palette: Palette) {
+        room.value = palette
+    }
+
+    /** The room the app is drawn in, for a screen that needs the whole set rather than one colour. */
+    val palette: Palette get() = room.value
+
+    val Black: Color get() = room.value.black
+    val White: Color get() = room.value.white
 
     /** Secondary type: artists, details. */
-    val Grey = Color(0xFF9A9A9A)
+    val Grey: Color get() = room.value.grey
 
     /** Tertiary type: timestamps, counts, straplines. */
-    val Dim = Color(0xFF828282)
+    val Dim: Color get() = room.value.dim
 
     /** Faint: placeholders, disabled. */
-    val Faint = Color(0xFF3A3A3A)
+    val Faint: Color get() = room.value.faint
 
     /** Raised surfaces: a sheet, a skeleton. */
-    val Charcoal = Color(0xFF0D0D0D)
-    val Coal = Color(0xFF161616)
+    val Charcoal: Color get() = room.value.charcoal
+    val Coal: Color get() = room.value.coal
 
     /** Hairlines and edges: white at a whisper. */
-    val Hairline = Color(0x1AFFFFFF)
-    val Edge = Color(0x33FFFFFF)
+    val Hairline: Color get() = room.value.hairline
+    val Edge: Color get() = room.value.edge
 
     /** Glass tint over what it floats on. */
-    val GlassTint = Color(0x52000000)
+    val GlassTint: Color get() = room.value.glassTint
 
-    /** The one colour AETHER owns: the red of the dial's hand, and nothing else. */
-    val Signal = Color(0xFFFF3B30)
+    /** The one colour a theme owns: the red of the dial's hand, and nothing else. */
+    val Signal: Color get() = room.value.signal
 }
 
 /** Spacing on a 4 dp grid. */
