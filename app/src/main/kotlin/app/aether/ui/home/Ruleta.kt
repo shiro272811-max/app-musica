@@ -4,6 +4,9 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.SoundPool
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -23,6 +26,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -48,7 +52,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import app.aether.R
 import app.aether.core.designsystem.component.Txt
 import app.aether.core.designsystem.theme.Ink
 import app.aether.core.designsystem.theme.Type
@@ -104,6 +110,17 @@ private val DefaultTint = RuletaTint(light = Color(0xFFDEA0AC), deep = Color(0xF
 /** The two colours a cover gives the card: a lit one for the glow and a deep one for the wash. */
 class RuletaTint(val light: Color, val deep: Color)
 
+/**
+ * A slot of the drum: a song, or a person. A person is drawn round, and landing on one plays their
+ * music rather than a single song.
+ */
+class RuletaEntry(
+    val art: ImageBitmap?,
+    val title: String,
+    val subtitle: String = "",
+    val person: Boolean = false,
+)
+
 enum class RuletaPhase { Idle, Rolling, Landed }
 
 /**
@@ -138,14 +155,16 @@ internal fun reelDistance(index: Int, reel: Float, count: Int): Float {
  */
 @Composable
 fun Ruleta(
-    covers: List<ImageBitmap?>,
+    entries: List<RuletaEntry>,
     modifier: Modifier = Modifier,
-    titles: List<String> = emptyList(),
-    state: RuletaState = remember(covers.size) { RuletaState(covers.size) },
-    onPlay: (Int) -> Unit = {},
+    state: RuletaState = remember(entries.size) { RuletaState(entries.size) },
+    onPlay: (RuletaEntry) -> Unit = {},
 ) {
-    val count = covers.size
-    val tints = remember(covers) { covers.map { it?.let(::tintOf) ?: DefaultTint } }
+    val count = entries.size
+    val tints = remember(entries) { entries.map { it.art?.let(::tintOf) ?: DefaultTint } }
+    val context = LocalContext.current
+    val sounds = remember(context) { RuletaSounds(context) }
+    DisposableEffect(sounds) { onDispose { sounds.release() } }
 
     // The drum turns under the colours of the covers either side of the pointer, so the card changes
     // colour as it spins.
@@ -175,6 +194,7 @@ fun Ruleta(
                 val tick = floor(v)
                 if (tick != last) {
                     last = tick
+                    sounds.tick()
                     launch {
                         state.kick = 1f
                         animate(1f, 0f, animationSpec = spring(dampingRatio = 0.4f, stiffness = 900f)) { k, _ -> state.kick = k }
@@ -185,6 +205,7 @@ fun Ruleta(
             state.reel = landing
             state.result = landing.roundToInt().mod(count)
             state.phase = RuletaPhase.Landed
+            sounds.win()
             launch {
                 state.pop = 1f
                 animate(1f, 1.1f, animationSpec = tween(120)) { p, _ -> state.pop = p }
@@ -195,7 +216,7 @@ fun Ruleta(
                 animate(0.001f, 1f, animationSpec = tween(1100, easing = CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f))) { b, _ -> state.burst = b }
                 state.burst = 0f
             }
-            onPlay(state.result)
+            onPlay(entries[state.result])
         }
     }
 
@@ -208,7 +229,7 @@ fun Ruleta(
         RuletaField(lit = lit, deep = deep, above = above, below = below, time = 0f, burst = state.burst, modifier = Modifier.fillMaxSize())
 
         // The covers, one per song, tipped away from the middle like a drum.
-        covers.forEachIndexed { index, cover ->
+        entries.forEachIndexed { index, entry ->
             val d = reelDistance(index, state.reel, count)
             val near = (1f - abs(d)).coerceIn(0f, 1f)
             val landed = if (near > 0.5f) state.pop else 1f
@@ -229,12 +250,19 @@ fun Ruleta(
                         cameraDistance = 14f * density
                         alpha = (2.7f - abs(d)).coerceIn(0f, 1f)
                     }
-                    .clip(shape),
+                    .clip(if (entry.person) RoundedCornerShape(50) else shape),
             ) {
-                if (cover != null) {
-                    Image(bitmap = cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                if (entry.art != null) {
+                    Image(bitmap = entry.art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 } else {
                     Box(Modifier.fillMaxSize().background(Ink.White))
+                }
+                if (entry.person) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(Ink.Black.copy(alpha = 0.18f)),
+                    )
                 }
             }
         }
@@ -302,7 +330,9 @@ fun Ruleta(
             Txt("AL AZAR", Type.Label, color = Ink.White.copy(alpha = 0.72f))
             Spacer(Modifier.size(6.dp))
             val rolling = state.phase == RuletaPhase.Rolling
-            val landed = if (rolling) null else titles.getOrNull(state.result)
+            val landed = if (rolling) null else entries.getOrNull(state.result)?.let { entry ->
+                if (entry.subtitle.isEmpty()) entry.title else entry.title + " - " + entry.subtitle
+            }
             Txt(
                 landed ?: "Una canción al azar",
                 Type.Display,
@@ -482,4 +512,37 @@ internal fun tintOf(cover: ImageBitmap): RuletaTint {
         y += stepY
     }
     return RuletaTint(light = light, deep = deep)
+}
+
+/**
+ * The card's own sounds: the tick a cover makes going past the pointer, and the one it makes when it
+ * lands. Short, kept in the pool so a roll can retrigger them, and silent on a phone that will not
+ * make a pool at all.
+ */
+private class RuletaSounds(context: Context) {
+    private val pool: SoundPool? = runCatching {
+        SoundPool.Builder()
+            .setMaxStreams(4)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build(),
+            )
+            .build()
+    }.getOrNull()
+    private val tickId: Int = runCatching { pool?.load(context, R.raw.ruleta_tick, 1) ?: 0 }.getOrDefault(0)
+    private val winId: Int = runCatching { pool?.load(context, R.raw.ruleta_win, 1) ?: 0 }.getOrDefault(0)
+
+    fun tick() {
+        runCatching { pool?.play(tickId, 0.5f, 0.5f, 1, 0, 1f) }
+    }
+
+    fun win() {
+        runCatching { pool?.play(winId, 0.85f, 0.85f, 1, 0, 1f) }
+    }
+
+    fun release() {
+        runCatching { pool?.release() }
+    }
 }
