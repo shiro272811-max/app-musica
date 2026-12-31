@@ -1,5 +1,6 @@
 package app.aether.ui.home
 
+import android.graphics.RuntimeShader
 import android.os.Build
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animate
@@ -177,7 +178,7 @@ fun Ruleta(
                     last = tick
                     launch {
                         state.kick = 1f
-                        animate(1f, 0f, spring(dampingRatio = 0.4f, stiffness = 900f)) { k, _ -> state.kick = k }
+                        animate(1f, 0f, animationSpec = spring(dampingRatio = 0.4f, stiffness = 900f)) { k, _ -> state.kick = k }
                     }
                 }
             }
@@ -187,12 +188,12 @@ fun Ruleta(
             state.phase = RuletaPhase.Landed
             launch {
                 state.pop = 1f
-                animate(1f, 1.1f, tween(120)) { p, _ -> state.pop = p }
-                animate(1.1f, 1f, spring(dampingRatio = 0.35f, stiffness = 320f)) { p, _ -> state.pop = p }
+                animate(1f, 1.1f, animationSpec = tween(120)) { p, _ -> state.pop = p }
+                animate(1.1f, 1f, animationSpec = spring(dampingRatio = 0.35f, stiffness = 320f)) { p, _ -> state.pop = p }
             }
             launch {
                 state.burst = 0.001f
-                animate(0.001f, 1f, tween(1100, easing = CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f))) { b, _ -> state.burst = b }
+                animate(0.001f, 1f, animationSpec = tween(1100, easing = CubicBezierEasing(0.2f, 0.7f, 0.3f, 1f))) { b, _ -> state.burst = b }
                 state.burst = 0f
             }
             onPlay(state.result)
@@ -333,11 +334,11 @@ private fun RuletaDie(spinning: Boolean) {
     LaunchedEffect(spinning) {
         if (spinning) {
             while (true) {
-                animate(turn, turn + 360f, tween(620, easing = androidx.compose.animation.core.LinearEasing)) { v, _ -> turn = v }
+                animate(turn, turn + 360f, animationSpec = tween(620, easing = androidx.compose.animation.core.LinearEasing)) { v, _ -> turn = v }
             }
         } else {
             val rest = (turn / 90f).roundToInt() * 90f
-            animate(turn, rest, spring(dampingRatio = 0.45f, stiffness = 300f)) { v, _ -> turn = v }
+            animate(turn, rest, animationSpec = spring(dampingRatio = 0.45f, stiffness = 300f)) { v, _ -> turn = v }
         }
     }
     Canvas(Modifier.size(21.dp).graphicsLayer { rotationZ = turn }) {
@@ -360,7 +361,7 @@ private fun RuletaDie(spinning: Boolean) {
  */
 @Composable
 private fun RuletaField(lit: Color, deep: Color, above: Color, below: Color, time: Float, modifier: Modifier) {
-    val shader = remember { if (Build.VERSION.SDK_INT >= 33) runCatching { androidx.compose.ui.graphics.RuntimeShader(MESH) }.getOrNull() else null }
+    val shader = remember { if (Build.VERSION.SDK_INT >= 33) runCatching { RuntimeShader(MESH) }.getOrNull() else null }
     val brush = remember(shader) { shader?.let { ShaderBrush(it) } }
     Box(
         modifier.drawBehind {
