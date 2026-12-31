@@ -1,7 +1,5 @@
 package app.aether.ui.home
 
-import android.graphics.RuntimeShader
-import android.os.Build
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.spring
@@ -42,7 +40,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.ShaderBrush
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asAndroidBitmap
@@ -206,7 +203,7 @@ fun Ruleta(
         val unit = maxHeight.value / DesignHeight
         val focus = (unit * FocusSize).dp
 
-        RuletaField(lit = lit, deep = deep, above = above, below = below, time = 0f, modifier = Modifier.fillMaxSize())
+        RuletaField(lit = lit, deep = deep, above = above, below = below, time = 0f, burst = state.burst, modifier = Modifier.fillMaxSize())
 
         // The covers, one per song, tipped away from the middle like a drum.
         covers.forEachIndexed { index, cover ->
@@ -356,58 +353,78 @@ private fun RuletaDie(spinning: Boolean) {
 }
 
 /**
- * The card's colour: the wash, the drifting blooms and the glow behind the big cover over a slow
- * warp, in one dithered pass where the phone can run a shader, and as plain gradients where it can't.
+ * The card's colour: the wash, a light wandering under the words and the glow behind the big cover,
+ * all tinted by the covers either side of the pointer so the card changes colour as the drum turns.
+ * Gradients rather than one shader pass, the way Mochy draws it below Android 13.
  */
 @Composable
-private fun RuletaField(lit: Color, deep: Color, above: Color, below: Color, time: Float, modifier: Modifier) {
-    val shader = remember { if (Build.VERSION.SDK_INT >= 33) runCatching { RuntimeShader(MESH) }.getOrNull() else null }
-    val brush = remember(shader) { shader?.let { ShaderBrush(it) } }
+private fun RuletaField(lit: Color, deep: Color, above: Color, below: Color, time: Float, burst: Float, modifier: Modifier) {
     Box(
         modifier.drawBehind {
-            // The wash, always: it is what shows if the shader can't run.
+            val w = size.width
+            val h = size.height
+            val t = time
+            // The deep colour fills the card and lightens towards the top right; the light sways so the
+            // card never sits still.
+            val sway = sin(t * 0.35f) * w * 0.12f
             drawRect(
                 Brush.linearGradient(
                     listOf(lerpColor(deep, lit, 0.55f), lerpColor(deep, lit, 0.22f), deep),
-                    start = Offset(size.width, 0f),
-                    end = Offset(0f, size.height),
+                    start = Offset(w * 0.85f + sway, 0f),
+                    end = Offset(w * 0.15f - sway, h),
                 ),
             )
-            val s = shader
-            val b = brush
-            if (s != null && b != null) {
-                val w = size.width
-                val h = size.height
-                runCatching {
-                    val focusPx = (h / DesignHeight) * FocusSize
-                    val overhangPx = (h / DesignHeight) * Overhang
-                    val glowX = w + overhangPx - focusPx / 2f
-                    val glowY = (h / DesignHeight) * CenterY
-                    val t = time
-                    val sway = sin(t * 0.35f) * w * 0.12f
-                    val x0 = w * 0.85f + sway
-                    val dx = (w * 0.15f - sway) - x0
-                    s.setFloatUniform("size", w, h)
-                    s.setFloatUniform("time", t)
-                    s.setFloatUniform("washFrom", x0, 0f)
-                    s.setFloatUniform("washDir", dx, h)
-                    s.setFloatUniform("wander", w * (0.18f + 0.08f * sin(t * 0.23f)), h * (0.55f + 0.1f * sin(t * 0.31f + 1.3f)), w * 0.7f)
-                    s.setFloatUniform("glow", glowX, glowY + sin(t * 0.8f) * focusPx * 0.04f, focusPx * (1.05f + 0.05f * sin(t * 1.4f)))
-                    s.setFloatUniform("glowCore", 0.75f)
-                    s.setFloatUniform("bloomA", w * (0.3f + 0.16f * sin(t * 0.17f + 0.7f)), h * (0.4f + 0.08f * cos(t * 0.23f)), w * 0.68f)
-                    s.setFloatUniform("bloomB", w * (0.72f + 0.12f * sin(t * 0.13f + 2.1f)), h * (0.64f + 0.07f * sin(t * 0.29f + 0.4f)), w * 0.72f)
-                    s.setFloatUniform("bloomC", w * (0.55f + 0.2f * sin(t * 0.11f + 4.2f)), h * (0.24f + 0.06f * cos(t * 0.19f + 1.1f)), w * 0.6f)
-                    val a = lerpColor(deep, lit, 0.55f)
-                    val bb = lerpColor(deep, lit, 0.22f)
-                    s.setFloatUniform("washA", a.red, a.green, a.blue, 1f)
-                    s.setFloatUniform("washB", bb.red, bb.green, bb.blue, 1f)
-                    s.setFloatUniform("washC", deep.red, deep.green, deep.blue, 1f)
-                    s.setFloatUniform("lit", lit.red, lit.green, lit.blue, 1f)
-                    s.setFloatUniform("accentA", above.red, above.green, above.blue, 1f)
-                    s.setFloatUniform("accentB", below.red, below.green, below.blue, 1f)
-                    s.setFloatUniform("accentC", lit.red, lit.green, lit.blue, 1f)
-                    drawRect(b)
-                }
+            // The colours of the covers either side of the pointer, drifting through the middle band.
+            val bloomA = Offset(w * (0.30f + 0.16f * sin(t * 0.17f + 0.7f)), h * (0.40f + 0.08f * cos(t * 0.23f)))
+            drawCircle(
+                Brush.radialGradient(listOf(above.copy(alpha = 0.62f), Color.Transparent), center = bloomA, radius = w * 0.68f),
+                radius = w * 0.68f,
+                center = bloomA,
+            )
+            val bloomB = Offset(w * (0.72f + 0.12f * sin(t * 0.13f + 2.1f)), h * (0.64f + 0.07f * sin(t * 0.29f + 0.4f)))
+            drawCircle(
+                Brush.radialGradient(listOf(below.copy(alpha = 0.55f), Color.Transparent), center = bloomB, radius = w * 0.72f),
+                radius = w * 0.72f,
+                center = bloomB,
+            )
+            // A second light wandering on the left, under the words.
+            val wanderX = w * (0.18f + 0.08f * sin(t * 0.23f))
+            val wanderY = h * (0.55f + 0.1f * sin(t * 0.31f + 1.3f))
+            val wanderR = w * 0.7f
+            drawCircle(
+                Brush.radialGradient(
+                    listOf(lit.copy(alpha = 0.32f), lit.copy(alpha = 0.1f), Color.Transparent),
+                    center = Offset(wanderX, wanderY),
+                    radius = wanderR,
+                ),
+                radius = wanderR,
+                center = Offset(wanderX, wanderY),
+            )
+            // The glow behind the big cover: breathing at rest, flaring on a win.
+            val unit = h / DesignHeight
+            val focusPx = unit * FocusSize
+            val overhangPx = unit * Overhang
+            val glowX = w + overhangPx - focusPx / 2f
+            val glowY = unit * CenterY + sin(t * 0.8f) * focusPx * 0.04f
+            val flare = if (burst > 0f) sin(burst * PI.toFloat()) * 0.55f else 0f
+            val glowR = focusPx * (1.05f + 0.05f * sin(t * 1.4f) + flare)
+            drawCircle(
+                Brush.radialGradient(
+                    listOf(lit.copy(alpha = 0.75f), lit.copy(alpha = 0.32f), Color.Transparent),
+                    center = Offset(glowX, glowY),
+                    radius = glowR,
+                ),
+                radius = glowR,
+                center = Offset(glowX, glowY),
+            )
+            // The win: a ring that leaves the winner and fades as it grows.
+            if (burst > 0f && burst < 1f) {
+                drawCircle(
+                    color = lerpColor(lit, Color.White, 0.5f).copy(alpha = (1f - burst) * 0.9f),
+                    radius = focusPx * (0.55f + burst * 1.1f),
+                    center = Offset(glowX, glowY),
+                    style = Stroke(width = (1f - burst) * 10.dp.toPx() + 1.dp.toPx()),
+                )
             }
         },
     )
@@ -464,69 +481,3 @@ internal fun tintOf(cover: ImageBitmap): RuletaTint {
     }
     return RuletaTint(light = light, deep = deep)
 }
-
-/**
- * The card's colour field in one pass: the wash, the drifting blooms and the glow behind the big
- * cover over a slow warp, dithered so a soft gradient never bands.
- */
-private const val MESH = """
-uniform float2 size;
-uniform float time;
-uniform float2 washFrom;
-uniform float2 washDir;
-uniform float3 wander;
-uniform float3 glow;
-uniform float glowCore;
-uniform float3 bloomA;
-uniform float3 bloomB;
-uniform float3 bloomC;
-uniform float4 washA;
-uniform float4 washB;
-uniform float4 washC;
-uniform float4 lit;
-uniform float4 accentA;
-uniform float4 accentB;
-uniform float4 accentC;
-
-float3 light(float3 col, float3 tint, float d, float core, float mid, float knee) {
-    float dd = clamp(d, 0.0, 1.0);
-    float a;
-    float3 rgb;
-    if (dd < knee) {
-        a = mix(core, mid, dd / knee);
-        rgb = tint;
-    } else {
-        float u = (dd - knee) / (1.0 - knee);
-        a = mid * (1.0 - u);
-        rgb = tint * (1.0 - u);
-    }
-    return col * (1.0 - a) + rgb * a;
-}
-
-half4 main(float2 p) {
-    float2 uv = p / size;
-    float2 q = p + float2(
-        sin(uv.y * 4.2 + time * 0.38) + 0.5 * sin(uv.x * 6.3 - time * 0.21),
-        cos(uv.x * 3.6 - time * 0.31) + 0.5 * cos(uv.y * 5.1 + time * 0.27)
-    ) * size.x * 0.03;
-
-    float s = clamp(dot(q - washFrom, washDir) / dot(washDir, washDir), 0.0, 1.0);
-    float3 col = s < 0.5
-        ? mix(washA.rgb, washB.rgb, s * 2.0)
-        : mix(washB.rgb, washC.rgb, s * 2.0 - 1.0);
-
-    float bc = 1.0 - smoothstep(0.0, 1.0, length(q - bloomC.xy) / bloomC.z);
-    col = mix(col, accentC.rgb, bc * 0.4);
-    float ba = 1.0 - smoothstep(0.0, 1.0, length(q - bloomA.xy) / bloomA.z);
-    col = mix(col, accentA.rgb, ba * 0.62);
-    float bb = 1.0 - smoothstep(0.0, 1.0, length(q - bloomB.xy) / bloomB.z);
-    col = mix(col, accentB.rgb, bb * 0.55);
-
-    col = light(col, lit.rgb, length(q - wander.xy) / wander.z, 0.32, 0.1, 0.5);
-    col = light(col, lit.rgb, length(p - glow.xy) / glow.z, glowCore, 0.32, 0.45);
-
-    float n = fract(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453);
-    col += (n - 0.5) / 255.0;
-    return half4(half3(col), 1.0);
-}
-"""
