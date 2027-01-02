@@ -383,14 +383,6 @@ class Settings(context: Context) {
     val castLyrics: StateFlow<Boolean> = _castLyrics.asStateFlow()
     fun setCastLyrics(on: Boolean) = set(CAST_LYRICS, on, _castLyrics)
 
-    private val _velocimetro = flag(VELOCIMETRO, false)
-    /**
-     * Now Playing wears the speedometer: the queue above and a dial of keys under it. Off by default, so
-     * the player everyone has stays as it is until this one is wanted.
-     */
-    val velocimetro: StateFlow<Boolean> = _velocimetro.asStateFlow()
-    fun setVelocimetro(on: Boolean) = set(VELOCIMETRO, on, _velocimetro)
-
     private val _musicVideo = flag(MUSIC_VIDEO, false)
     /**
      * A video (an official music video, or one someone uploaded) plays as video on Now Playing, its
@@ -495,7 +487,6 @@ class Settings(context: Context) {
         const val LYRICS_STYLE = "lyrics_style"
         const val SONG_VIDEO = "song_video"
         const val COVER_WORDS = "cover_words"
-        const val VELOCIMETRO = "velocimetro"
         const val COVER_LIGHT = "cover_light"
         const val CAST_LYRICS = "cast_lyrics"
         const val MUSIC_VIDEO = "music_video"

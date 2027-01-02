@@ -93,7 +93,6 @@ fun SettingsScreen() {
     val fullScreen by settings.fullScreen.collectAsStateWithLifecycle()
     val songVideo by settings.songVideo.collectAsStateWithLifecycle()
     val coverWords by settings.coverWords.collectAsStateWithLifecycle()
-    val velocimetro by settings.velocimetro.collectAsStateWithLifecycle()
     val castLyrics by settings.castLyrics.collectAsStateWithLifecycle()
     val romanise by settings.romanise.collectAsStateWithLifecycle()
     val latinFirst by settings.latinFirst.collectAsStateWithLifecycle()
@@ -266,12 +265,6 @@ fun SettingsScreen() {
                     "Casting to a TV that shows Síncopa's own screen, the words come up full screen there with the song, as they're sung, the song's name above them and where the words are from below. Off, the TV opens on the song. Either way, the OK key on the TV's remote turns them on and off.",
                     castLyrics,
                 ) { settings.setCastLyrics(!castLyrics) }
-                // The speedometer's page, still being drawn: off, the player is the one everyone has.
-                Toggle(
-                    "El velocímetro",
-                    "Now Playing wears a speedometer: the songs coming up in rows above, and under them a dial whose band carries the keys, with a needle for the song's place. Off, Now Playing is as it has always been.",
-                    velocimetro,
-                ) { settings.setVelocimetro(!velocimetro) }
                 Toggle(
                     "Words on the cover",
                     "Now Playing's cover carries its song in small capitals across it: Síncopa's mark and its place in the queue, lines of its words, its name. Off, the cover is only the cover.",

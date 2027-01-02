@@ -32,6 +32,15 @@ It plays all of YouTube Music and your own files through an audio path that repo
 
 <p align="center"><a href="https://aether-music-player.vercel.app/">Website</a>&nbsp;&nbsp;|&nbsp;&nbsp;<a href="https://github.com/GHOSTxASR/AETHER/releases/latest">Releases</a></p>
 
+## Descartado
+
+Lo que Shiro rechazó no se construye y no se propone: ni como tema, ni como muestra, ni escondido dentro de otro tema.
+
+- **Vinilo / tocadiscos.** Rechazado. Shiro, 30 de diciembre de 2026, 20:37: «no estas volviendo a retomar lo de vinilo».
+- **Cuadrante / velocímetro.** Rechazado. Shiro, 30 de diciembre de 2026, 20:37: «no estas volviendo a retomar lo de cuadrante».
+
+El código de los dos se sacó del proyecto. Si alguno vuelve a aparecer en una propuesta, está mal.
+
 ## Download
 
 1. Download **[AETHER v3.2.apk](https://github.com/GHOSTxASR/AETHER/releases/latest/download/AETHER.v3.2.apk)** from the latest release.
