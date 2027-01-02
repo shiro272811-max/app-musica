@@ -1,0 +1,211 @@
+Calculating task graph as no cached configuration is available for tasks: :app:testDebugUnitTest --tests *ShotTest*
+> Task :core:lyrics:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:lyrics:processResources NO-SOURCE
+> Task :core:model:processResources NO-SOURCE
+> Task :core:transfer:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:transfer:processResources NO-SOURCE
+> Task :ytmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ytmusic:processResources NO-SOURCE
+> Task :sources:youtube:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:youtube:processResources NO-SOURCE
+> Task :sources:addon:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:addon:processResources NO-SOURCE
+> Task :sources:canvas:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:canvas:processResources NO-SOURCE
+> Task :sources:apple:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:apple:processResources NO-SOURCE
+> Task :core:automix:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:automix:compileKotlin UP-TO-DATE
+> Task :ytmusic:compileKotlin UP-TO-DATE
+> Task :core:model:compileKotlin UP-TO-DATE
+> Task :ytmusic:compileJava NO-SOURCE
+> Task :ytmusic:classes UP-TO-DATE
+> Task :core:lyrics:compileKotlin UP-TO-DATE
+> Task :ytmusic:jar UP-TO-DATE
+> Task :core:model:compileJava NO-SOURCE
+> Task :core:model:classes UP-TO-DATE
+> Task :core:model:jar UP-TO-DATE
+> Task :core:automix:compileJava NO-SOURCE
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :core:lyrics:compileJava NO-SOURCE
+> Task :core:lyrics:classes UP-TO-DATE
+> Task :core:automix:processResources NO-SOURCE
+> Task :core:automix:classes UP-TO-DATE
+> Task :core:lyrics:jar UP-TO-DATE
+> Task :core:automix:jar UP-TO-DATE
+> Task :sources:apple:compileKotlin UP-TO-DATE
+> Task :app:generateDebugResValues FROM-CACHE
+> Task :sources:addon:compileKotlin UP-TO-DATE
+> Task :sources:addon:compileJava NO-SOURCE
+> Task :sources:addon:classes UP-TO-DATE
+> Task :sources:youtube:compileKotlin UP-TO-DATE
+> Task :sources:youtube:compileJava NO-SOURCE
+> Task :sources:youtube:classes UP-TO-DATE
+> Task :sources:addon:jar UP-TO-DATE
+> Task :sources:apple:compileJava NO-SOURCE
+> Task :sources:apple:classes UP-TO-DATE
+> Task :sources:youtube:jar UP-TO-DATE
+> Task :sources:canvas:compileKotlin UP-TO-DATE
+> Task :sources:canvas:compileJava NO-SOURCE
+> Task :core:transfer:compileKotlin UP-TO-DATE
+> Task :sources:canvas:classes UP-TO-DATE
+> Task :sources:apple:jar UP-TO-DATE
+> Task :player:preBuild UP-TO-DATE
+> Task :sources:canvas:jar UP-TO-DATE
+> Task :core:transfer:compileJava NO-SOURCE
+> Task :core:transfer:classes UP-TO-DATE
+> Task :core:data:preBuild UP-TO-DATE
+> Task :core:data:preDebugBuild UP-TO-DATE
+> Task :core:transfer:jar UP-TO-DATE
+> Task :player:preDebugBuild UP-TO-DATE
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preDebugBuild UP-TO-DATE
+> Task :app:generateDebugResources FROM-CACHE
+> Task :core:data:processDebugNavigationResources FROM-CACHE
+> Task :sources:local:preBuild UP-TO-DATE
+> Task :core:designsystem:processDebugNavigationResources FROM-CACHE
+> Task :sources:local:preDebugBuild UP-TO-DATE
+> Task :player:processDebugNavigationResources FROM-CACHE
+> Task :player:generateDebugResources FROM-CACHE
+> Task :sources:local:processDebugNavigationResources FROM-CACHE
+> Task :player:javaPreCompileDebug FROM-CACHE
+> Task :core:data:generateDebugResources FROM-CACHE
+> Task :player:packageDebugResources
+> Task :core:data:packageDebugResources
+> Task :player:parseDebugLocalResources FROM-CACHE
+> Task :core:data:parseDebugLocalResources FROM-CACHE
+> Task :player:generateDebugRFile FROM-CACHE
+> Task :core:data:generateDebugRFile FROM-CACHE
+> Task :core:data:kspDebugKotlin FROM-CACHE
+> Task :app:packageDebugResources
+> Task :core:data:javaPreCompileDebug FROM-CACHE
+> Task :core:designsystem:generateDebugResources FROM-CACHE
+> Task :app:processDebugNavigationResources
+> Task :app:parseDebugLocalResources FROM-CACHE
+> Task :app:generateDebugRFile FROM-CACHE
+> Task :core:designsystem:javaPreCompileDebug FROM-CACHE
+> Task :sources:local:generateDebugResources FROM-CACHE
+> Task :sources:local:packageDebugResources
+> Task :sources:local:parseDebugLocalResources FROM-CACHE
+> Task :sources:local:generateDebugRFile FROM-CACHE
+> Task :core:designsystem:packageDebugResources
+> Task :core:designsystem:parseDebugLocalResources FROM-CACHE
+> Task :core:designsystem:generateDebugRFile FROM-CACHE
+> Task :sources:local:compileDebugKotlin
+> Task :sources:local:javaPreCompileDebug FROM-CACHE
+> Task :sources:local:compileDebugJavaWithJavac NO-SOURCE
+> Task :sources:local:bundleLibCompileToJarDebug
+> Task :app:javaPreCompileDebug FROM-CACHE
+> Task :player:writeDebugAarMetadata
+> Task :core:data:writeDebugAarMetadata
+> Task :core:designsystem:writeDebugAarMetadata
+> Task :sources:local:writeDebugAarMetadata
+> Task :app:checkDebugAarMetadata
+> Task :app:mapDebugSourceSetPaths
+> Task :app:compileDebugNavigationResources FROM-CACHE
+> Task :core:data:compileDebugKotlin
+> Task :core:data:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:data:copyRoomSchemas NO-SOURCE
+> Task :core:data:bundleLibCompileToJarDebug
+> Task :app:createDebugCompatibleScreenManifests
+> Task :app:extractDeepLinksDebug
+> Task :player:extractDeepLinksDebug FROM-CACHE
+> Task :player:processDebugManifest FROM-CACHE
+> Task :core:data:extractDeepLinksDebug FROM-CACHE
+> Task :core:data:processDebugManifest FROM-CACHE
+> Task :core:designsystem:extractDeepLinksDebug FROM-CACHE
+> Task :core:designsystem:processDebugManifest FROM-CACHE
+> Task :sources:local:extractDeepLinksDebug FROM-CACHE
+> Task :sources:local:processDebugManifest FROM-CACHE
+> Task :app:processDebugMainManifest
+> Task :app:processDebugManifest
+> Task :app:processDebugManifestForPackage
+> Task :player:mapDebugSourceSetPaths
+> Task :player:compileDebugLibraryResources
+> Task :core:data:mapDebugSourceSetPaths
+> Task :core:data:compileDebugLibraryResources
+> Task :core:designsystem:mapDebugSourceSetPaths
+> Task :core:designsystem:compileDebugLibraryResources
+> Task :sources:local:mapDebugSourceSetPaths
+> Task :sources:local:compileDebugLibraryResources FROM-CACHE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :player:generateDebugAssets UP-TO-DATE
+> Task :player:mergeDebugAssets
+> Task :core:data:generateDebugAssets UP-TO-DATE
+> Task :core:data:mergeDebugAssets
+> Task :core:designsystem:generateDebugAssets UP-TO-DATE
+> Task :core:designsystem:mergeDebugAssets
+> Task :sources:local:generateDebugAssets UP-TO-DATE
+> Task :sources:local:mergeDebugAssets
+> Task :app:mergeDebugAssets
+> Task :app:mergeDebugResources
+> Task :app:mergeDebugUnitTestManifest
+> Task :app:processDebugUnitTestManifest
+> Task :core:data:bundleLibRuntimeToJarDebug
+> Task :core:data:processDebugJavaRes
+> Task :sources:local:bundleLibRuntimeToJarDebug
+> Task :sources:local:processDebugJavaRes
+> Task :app:processDebugResources
+> Task :app:packageDebugUnitTestForUnitTest
+> Task :app:generateDebugUnitTestConfig
+
+> Task :core:designsystem:compileDebugKotlin
+w: file:///home/runner/work/app-musica/app-musica/core/designsystem/src/main/kotlin/app/aether/core/designsystem/glass/LiquidGlass.kt:386:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Backdrop'.
+w: file:///home/runner/work/app-musica/app-musica/core/designsystem/src/main/kotlin/app/aether/core/designsystem/glass/backdrop/internal/Paint.kt:18:10 'fun asFrameworkPaint(): Paint' is deprecated. Use platform-specific extension to get platform reference.
+w: file:///home/runner/work/app-musica/app-musica/core/designsystem/src/main/kotlin/app/aether/core/designsystem/glass/backdrop/internal/Paint.kt:24:10 'fun asFrameworkPaint(): Paint' is deprecated. Use platform-specific extension to get platform reference.
+
+> Task :core:designsystem:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:designsystem:processDebugJavaRes
+> Task :core:designsystem:bundleLibRuntimeToJarDebug
+> Task :core:designsystem:bundleLibCompileToJarDebug
+
+> Task :player:compileDebugKotlin
+w: file:///home/runner/work/app-musica/app-musica/player/src/main/kotlin/app/aether/player/Equaliser.kt:82:14 'fun setAudioTrackBufferSizeProvider(p0: DefaultAudioSink.AudioTrackBufferSizeProvider): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/app-musica/app-musica/player/src/main/kotlin/app/aether/player/automix/AudioDecoder.kt:340:36 'static field INFO_OUTPUT_BUFFERS_CHANGED: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/app-musica/app-musica/player/src/main/kotlin/app/aether/player/automix/TransitionFilterProcessor.kt:319:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/app-musica/app-musica/player/src/main/kotlin/app/aether/player/cast/CastController.kt:311:45 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+
+> Task :player:processDebugJavaRes
+> Task :player:compileDebugJavaWithJavac
+> Task :player:bundleLibRuntimeToJarDebug
+> Task :player:bundleLibCompileToJarDebug
+
+> Task :app:compileDebugKotlin
+w: file:///home/runner/work/app-musica/app-musica/app/src/debug/kotlin/app/aether/SyncCheck.kt:1:13 Annotation 'androidx.media3.common.util.UnstableApi' is not annotated with '@RequiresOptIn'. '@OptIn' has no effect.
+w: file:///home/runner/work/app-musica/app-musica/app/src/main/kotlin/app/aether/output/BluetoothAudioTracker.kt:326:37 'val codecType: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/app-musica/app-musica/app/src/main/kotlin/app/aether/ui/Shell.kt:1108:23 Condition is always 'true'.
+w: file:///home/runner/work/app-musica/app-musica/app/src/main/kotlin/app/aether/ui/detail/Sleeve.kt:131:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :app:compileDebugJavaWithJavac NO-SOURCE
+> Task :app:processDebugJavaRes
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:bundleDebugClassesToRuntimeJar
+
+> Task :app:compileDebugUnitTestKotlin
+w: file:///home/runner/work/app-musica/app-musica/app/src/test/kotlin/app/aether/ui/home/RuletaShotTest.kt:38:19 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file:///home/runner/work/app-musica/app-musica/app/src/test/kotlin/app/aether/ui/lyrics/LyricsShotTest.kt:37:19 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:processDebugUnitTestJavaRes
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by org.conscrypt.NativeLibraryUtil in an unnamed module (file:/home/runner/.gradle/caches/modules-2/files-2.1/org.conscrypt/conscrypt-openjdk-uber/2.5.2/d858f142ea189c62771c505a6548d8606ac098fe/conscrypt-openjdk-uber-2.5.2.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+> Task :app:testDebugUnitTest
+
+[Incubating] Problems report is available at: file:///home/runner/work/app-musica/app-musica/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 55s
+114 actionable tasks: 59 executed, 37 from cache, 18 up-to-date
+Configuration cache entry stored.
