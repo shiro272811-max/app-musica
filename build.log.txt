@@ -1,0 +1,347 @@
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.8.0-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%...............90%..............100%
+
+Welcome to Gradle 9.8.0!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.0/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as no cached configuration is available for tasks: :app:assembleRelease
+
+> Configure project :player
+Checking the license for package NDK (Side by side) 28.2.13676358 in /usr/local/lib/android/sdk/licenses
+License for package NDK (Side by side) 28.2.13676358 accepted.
+Preparing "Install NDK (Side by side) 28.2.13676358 v.28.2.13676358".
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" ready.
+Installing NDK (Side by side) 28.2.13676358 in /usr/local/lib/android/sdk/ndk/28.2.13676358
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" complete.
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" finished.
+
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:lyrics:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:lyrics:processResources NO-SOURCE
+> Task :core:model:processResources NO-SOURCE
+> Task :core:transfer:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :ytmusic:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:transfer:processResources NO-SOURCE
+> Task :ytmusic:processResources NO-SOURCE
+> Task :sources:youtube:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:youtube:processResources NO-SOURCE
+> Task :sources:addon:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:addon:processResources NO-SOURCE
+> Task :sources:canvas:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:canvas:processResources NO-SOURCE
+> Task :sources:apple:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :sources:apple:processResources NO-SOURCE
+> Task :core:automix:checkKotlinGradlePluginConfigurationErrors SKIPPED
+
+> Task :core:automix:compileKotlin
+w: file:///home/runner/work/app-musica/app-musica/core/automix/src/main/kotlin/app/aether/automix/LoopMix.kt:462:27 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+
+> Task :core:model:compileKotlin
+> Task :core:model:compileJava NO-SOURCE
+> Task :core:model:classes UP-TO-DATE
+
+> Task :ytmusic:compileKotlin
+w: file:///home/runner/work/app-musica/app-musica/ytmusic/src/main/kotlin/app/aether/ytmusic/YouTubeMusicClient.kt:173:54 Cast is redundant.
+
+> Task :core:model:jar
+> Task :ytmusic:compileJava NO-SOURCE
+> Task :ytmusic:classes UP-TO-DATE
+> Task :core:automix:compileJava NO-SOURCE
+> Task :core:automix:processResources NO-SOURCE
+> Task :core:automix:classes UP-TO-DATE
+> Task :ytmusic:jar
+> Task :core:automix:jar
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :player:preBuild UP-TO-DATE
+> Task :player:preReleaseBuild UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :core:lyrics:compileKotlin
+> Task :core:lyrics:compileJava NO-SOURCE
+> Task :core:lyrics:classes UP-TO-DATE
+> Task :core:lyrics:jar
+
+> Task :player:configureCMakeRelWithDebInfo[arm64-v8a]
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+
+> Task :sources:apple:compileKotlin
+> Task :player:configureCMakeRelWithDebInfo[armeabi-v7a]
+> Task :sources:canvas:compileKotlin
+> Task :sources:canvas:compileJava NO-SOURCE
+> Task :sources:canvas:classes UP-TO-DATE
+> Task :sources:canvas:jar
+> Task :sources:apple:compileJava NO-SOURCE
+> Task :sources:apple:classes UP-TO-DATE
+> Task :sources:apple:jar
+> Task :sources:addon:compileKotlin
+> Task :sources:addon:compileJava NO-SOURCE
+> Task :sources:addon:classes UP-TO-DATE
+
+> Task :sources:youtube:compileKotlin
+w: file:///home/runner/work/app-musica/app-musica/sources/youtube/src/main/kotlin/app/aether/sources/youtube/YouTubeStreamResolver.kt:76:75 Unnecessary safe call on a non-null receiver of type 'String'.
+
+> Task :sources:addon:jar
+> Task :sources:youtube:compileJava NO-SOURCE
+> Task :sources:youtube:classes UP-TO-DATE
+> Task :sources:youtube:jar
+> Task :core:transfer:compileKotlin
+> Task :core:transfer:compileJava NO-SOURCE
+> Task :core:transfer:classes UP-TO-DATE
+> Task :core:transfer:jar
+> Task :player:configureCMakeRelWithDebInfo[x86]
+> Task :player:configureCMakeRelWithDebInfo[x86_64]
+> Task :player:buildCMakeRelWithDebInfo[arm64-v8a]
+> Task :player:mergeReleaseJniLibFolders
+> Task :core:data:preBuild UP-TO-DATE
+> Task :core:data:preReleaseBuild UP-TO-DATE
+> Task :core:data:mergeReleaseJniLibFolders
+> Task :core:data:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:data:copyReleaseJniLibsProjectOnly
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preReleaseBuild UP-TO-DATE
+> Task :core:designsystem:mergeReleaseJniLibFolders
+> Task :core:designsystem:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:designsystem:copyReleaseJniLibsProjectOnly
+> Task :sources:local:preBuild UP-TO-DATE
+> Task :sources:local:preReleaseBuild UP-TO-DATE
+> Task :sources:local:mergeReleaseJniLibFolders
+> Task :sources:local:mergeReleaseNativeLibs NO-SOURCE
+> Task :sources:local:copyReleaseJniLibsProjectOnly
+> Task :core:designsystem:generateReleaseResources
+> Task :core:designsystem:packageReleaseResources
+> Task :core:designsystem:processReleaseNavigationResources
+> Task :player:buildCMakeRelWithDebInfo[armeabi-v7a]
+> Task :core:designsystem:javaPreCompileRelease
+> Task :player:buildCMakeRelWithDebInfo[x86]
+> Task :core:data:generateReleaseResources
+> Task :core:data:processReleaseNavigationResources
+> Task :core:data:packageReleaseResources
+> Task :player:buildCMakeRelWithDebInfo[x86_64]
+> Task :player:mergeReleaseNativeLibs
+> Task :player:copyReleaseJniLibsProjectOnly
+> Task :core:data:parseReleaseLocalResources
+> Task :core:designsystem:parseReleaseLocalResources
+> Task :core:data:generateReleaseRFile
+> Task :core:designsystem:generateReleaseRFile
+> Task :core:data:javaPreCompileRelease
+> Task :app:mergeReleaseNativeLibs
+> Task :app:stripReleaseDebugSymbols
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:mergeReleaseNativeDebugMetadata
+> Task :player:generateReleaseResources
+> Task :player:packageReleaseResources
+> Task :player:processReleaseNavigationResources
+> Task :player:parseReleaseLocalResources
+> Task :player:generateReleaseRFile
+> Task :player:javaPreCompileRelease FROM-CACHE
+> Task :sources:local:generateReleaseResources FROM-CACHE
+> Task :sources:local:packageReleaseResources
+> Task :sources:local:processReleaseNavigationResources FROM-CACHE
+> Task :sources:local:parseReleaseLocalResources FROM-CACHE
+> Task :sources:local:generateReleaseRFile
+> Task :sources:local:compileReleaseKotlin
+> Task :sources:local:javaPreCompileRelease FROM-CACHE
+> Task :sources:local:compileReleaseJavaWithJavac NO-SOURCE
+> Task :sources:local:bundleLibRuntimeToDirRelease
+> Task :core:data:kspReleaseKotlin
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:generateReleaseResValues
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:processReleaseNavigationResources
+> Task :app:parseReleaseLocalResources
+> Task :app:generateReleaseRFile
+> Task :sources:local:bundleLibCompileToJarRelease
+> Task :app:javaPreCompileRelease FROM-CACHE
+> Task :player:writeReleaseAarMetadata
+> Task :core:data:writeReleaseAarMetadata
+> Task :core:designsystem:writeReleaseAarMetadata
+> Task :sources:local:writeReleaseAarMetadata
+> Task :app:checkReleaseAarMetadata
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:compileReleaseNavigationResources
+> Task :core:designsystem:compileReleaseKotlin
+w: file:///home/runner/work/app-musica/app-musica/core/designsystem/src/main/kotlin/app/aether/core/designsystem/glass/LiquidGlass.kt:386:41 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Backdrop'.
+w: file:///home/runner/work/app-musica/app-musica/core/designsystem/src/main/kotlin/app/aether/core/designsystem/glass/backdrop/internal/Paint.kt:18:10 'fun asFrameworkPaint(): Paint' is deprecated. Use platform-specific extension to get platform reference.
+w: file:///home/runner/work/app-musica/app-musica/core/designsystem/src/main/kotlin/app/aether/core/designsystem/glass/backdrop/internal/Paint.kt:24:10 'fun asFrameworkPaint(): Paint' is deprecated. Use platform-specific extension to get platform reference.
+
+> Task :core:data:compileReleaseKotlin
+> Task :core:data:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:data:copyRoomSchemas NO-SOURCE
+> Task :core:data:bundleLibRuntimeToDirRelease
+> Task :core:designsystem:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:designsystem:bundleLibRuntimeToDirRelease
+> Task :app:mergeReleaseResources
+> Task :core:data:bundleLibCompileToJarRelease
+> Task :core:designsystem:bundleLibCompileToJarRelease
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :player:extractDeepLinksRelease
+> Task :player:processReleaseManifest
+> Task :core:data:extractDeepLinksRelease FROM-CACHE
+> Task :core:data:processReleaseManifest
+> Task :core:designsystem:extractDeepLinksRelease FROM-CACHE
+> Task :core:designsystem:processReleaseManifest
+> Task :sources:local:extractDeepLinksRelease FROM-CACHE
+> Task :sources:local:processReleaseManifest
+> Task :player:mapReleaseSourceSetPaths
+> Task :player:compileReleaseLibraryResources
+> Task :core:data:mapReleaseSourceSetPaths
+> Task :core:data:compileReleaseLibraryResources
+> Task :core:designsystem:mapReleaseSourceSetPaths
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :sources:local:mapReleaseSourceSetPaths
+> Task :sources:local:compileReleaseLibraryResources FROM-CACHE
+> Task :core:designsystem:compileReleaseLibraryResources
+> Task :app:desugarReleaseFileDependencies
+> Task :app:mergeReleaseStartupProfile
+> Task :player:prepareReleaseArtProfile
+> Task :core:data:prepareReleaseArtProfile
+> Task :core:designsystem:prepareReleaseArtProfile
+> Task :sources:local:prepareReleaseArtProfile
+> Task :player:compileReleaseKotlin
+w: file:///home/runner/work/app-musica/app-musica/player/src/main/kotlin/app/aether/player/Equaliser.kt:82:14 'fun setAudioTrackBufferSizeProvider(p0: DefaultAudioSink.AudioTrackBufferSizeProvider): DefaultAudioSink.Builder' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/app-musica/app-musica/player/src/main/kotlin/app/aether/player/automix/AudioDecoder.kt:340:36 'static field INFO_OUTPUT_BUFFERS_CHANGED: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/app-musica/app-musica/player/src/main/kotlin/app/aether/player/automix/TransitionFilterProcessor.kt:319:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/app-musica/app-musica/player/src/main/kotlin/app/aether/player/cast/CastController.kt:311:45 'val allNetworks: Array<(out) Network!>' is deprecated. Deprecated in Java.
+
+> Task :player:compileReleaseJavaWithJavac
+> Task :app:processReleaseResources
+> Task :app:mergeExtDexRelease
+> Task :app:mergeReleaseArtProfile
+> Task :player:bundleLibRuntimeToDirRelease
+> Task :player:bundleLibCompileToJarRelease
+> Task :core:designsystem:bundleLibRuntimeToJarRelease
+> Task :core:data:bundleLibRuntimeToJarRelease
+> Task :player:bundleLibRuntimeToJarRelease
+> Task :sources:local:bundleLibRuntimeToJarRelease
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :player:generateReleaseAssets UP-TO-DATE
+> Task :player:mergeReleaseAssets
+> Task :core:data:generateReleaseAssets UP-TO-DATE
+> Task :core:data:mergeReleaseAssets
+> Task :core:designsystem:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:mergeReleaseAssets
+> Task :sources:local:generateReleaseAssets UP-TO-DATE
+> Task :sources:local:mergeReleaseAssets
+> Task :app:mergeReleaseAssets
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:extractProguardFiles
+> Task :player:processReleaseJavaRes
+> Task :player:createFullJarRelease
+> Task :player:extractProguardFiles
+> Task :app:compressReleaseAssets
+> Task :player:prepareLintJarForPublish
+> Task :core:data:processReleaseJavaRes
+> Task :core:data:createFullJarRelease
+> Task :core:data:extractProguardFiles
+> Task :core:data:generateReleaseLintModel
+> Task :core:data:prepareLintJarForPublish
+> Task :core:designsystem:processReleaseJavaRes
+> Task :player:generateReleaseLintModel
+> Task :core:designsystem:extractProguardFiles
+> Task :core:designsystem:createFullJarRelease
+> Task :core:designsystem:prepareLintJarForPublish
+> Task :sources:local:processReleaseJavaRes
+> Task :sources:local:createFullJarRelease
+> Task :sources:local:extractProguardFiles
+> Task :sources:local:generateReleaseLintModel
+> Task :sources:local:prepareLintJarForPublish
+> Task :core:designsystem:checkReleaseAarMetadata
+> Task :core:designsystem:extractDeepLinksForAarRelease
+> Task :core:designsystem:generateReleaseLintModel
+> Task :core:designsystem:mergeReleaseGeneratedProguardFiles
+> Task :core:designsystem:mergeReleaseConsumerProguardFiles
+> Task :core:designsystem:mergeReleaseJavaResource
+> Task :core:data:checkReleaseAarMetadata
+> Task :core:data:extractDeepLinksForAarRelease FROM-CACHE
+> Task :core:data:extractReleaseAnnotations
+> Task :core:designsystem:extractReleaseAnnotations
+> Task :core:data:mergeReleaseGeneratedProguardFiles
+> Task :core:data:mergeReleaseConsumerProguardFiles
+> Task :core:data:mergeReleaseJavaResource
+> Task :core:data:syncReleaseLibJars
+> Task :core:data:bundleReleaseLocalLintAar
+> Task :core:designsystem:syncReleaseLibJars
+> Task :player:checkReleaseAarMetadata
+> Task :core:designsystem:bundleReleaseLocalLintAar
+> Task :player:extractDeepLinksForAarRelease FROM-CACHE
+> Task :player:extractReleaseAnnotations
+> Task :player:mergeReleaseGeneratedProguardFiles
+> Task :player:mergeReleaseConsumerProguardFiles
+> Task :player:mergeReleaseJavaResource
+> Task :sources:local:checkReleaseAarMetadata
+> Task :sources:local:extractDeepLinksForAarRelease FROM-CACHE
+> Task :sources:local:extractReleaseAnnotations
+> Task :sources:local:mergeReleaseGeneratedProguardFiles
+> Task :sources:local:mergeReleaseConsumerProguardFiles
+> Task :sources:local:mergeReleaseJavaResource
+> Task :sources:local:syncReleaseLibJars
+> Task :sources:local:bundleReleaseLocalLintAar
+> Task :player:syncReleaseLibJars
+> Task :player:bundleReleaseLocalLintAar
+> Task :player:writeReleaseLintModelMetadata
+> Task :core:data:writeReleaseLintModelMetadata
+> Task :core:designsystem:writeReleaseLintModelMetadata
+> Task :sources:local:writeReleaseLintModelMetadata
+> Task :player:generateReleaseLintVitalModel
+> Task :core:data:generateReleaseLintVitalModel
+> Task :core:designsystem:generateReleaseLintVitalModel
+> Task :sources:local:generateReleaseLintVitalModel
+> Task :app:optimizeReleaseResources
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/app-musica/app-musica/app/src/main/kotlin/app/aether/output/BluetoothAudioTracker.kt:326:37 'val codecType: Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/app-musica/app-musica/app/src/main/kotlin/app/aether/ui/Shell.kt:1108:23 Condition is always 'true'.
+w: file:///home/runner/work/app-musica/app-musica/app/src/main/kotlin/app/aether/ui/detail/Sleeve.kt:131:56 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+
+> Task :app:compileReleaseJavaWithJavac NO-SOURCE
+> Task :app:processReleaseJavaRes
+> Task :core:data:lintVitalAnalyzeRelease
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:dexBuilderRelease
+> Task :player:lintVitalAnalyzeRelease
+> Task :app:mergeReleaseJavaResource
+> Task :app:mergeReleaseGlobalSynthetics
+> Task :app:mergeDexRelease
+> Task :core:designsystem:lintVitalAnalyzeRelease
+> Task :sources:local:lintVitalAnalyzeRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:packageRelease
+> Task :app:assembleRelease
+> Task :app:createReleaseApkListingFileRedirect
+
+[Incubating] Problems report is available at: file:///home/runner/work/app-musica/app-musica/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 56s
+219 actionable tasks: 206 executed, 13 from cache
+Configuration cache entry stored.
